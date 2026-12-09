@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-theme="strawberry">
+<html lang="zh-Hant" data-theme="strawberry" data-mode="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>粉紅醫護展覽小站｜國內外輔具・長照・遠距醫療・智慧醫療展覽公告</title>
   <meta
     name="description"
-    content="專注於國內外輔具、長照、遠距醫療與智慧醫療展覽公告的自動更新資訊平台，支援互動地圖、趨勢圖表、撞期偵測口袋清單與行事曆匯出。"
+    content="專注於國內外輔具、長照、遠距醫療與智慧醫療展覽公告的自動更新資訊平台，具備深色模式、無障礙輔助工具、互動地圖、月曆、撞期偵測與展覽比較。"
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,6 +18,12 @@
   <link rel="stylesheet" href="./styles/main.css" />
 </head>
 <body>
+  <!-- 無障礙跳至主內容連結 -->
+  <a href="#main-content" class="skip-link">跳至展覽公告主要內容</a>
+
+  <!-- 無障礙閱讀輔助線 -->
+  <div id="reading-guide" class="reading-guide" aria-hidden="true" hidden></div>
+
   <!-- 可愛粉紅背景裝飾泡泡 -->
   <div class="bg-decorations" aria-hidden="true">
     <div class="blob blob-1"></div>
@@ -25,7 +31,7 @@
     <div class="blob blob-3"></div>
   </div>
 
-  <!-- 頂部公告列 + 粉嫩配色切換 -->
+  <!-- 頂部公告列 + 主題、深色模式與無障礙工具 -->
   <div class="top-ribbon">
     <div class="container top-ribbon-inner">
       <span class="ribbon-badge">
@@ -38,13 +44,52 @@
           <button type="button" class="theme-dot" data-theme="peach" title="蜜桃泡泡粉">🍑</button>
           <button type="button" class="theme-dot" data-theme="taro" title="甜心芋泥粉">🍇</button>
         </div>
-        <span id="last-updated-text">同步時間載入中…</span>
+        <button type="button" class="ribbon-link-btn" id="dark-mode-btn" aria-pressed="false" title="切換深色／淺色模式">
+          🌙 深色模式
+        </button>
+        <button type="button" class="ribbon-link-btn" id="open-a11y-btn" aria-expanded="false" title="開啟無障礙輔助設定 (Alt+A)">
+          ♿ 無障礙輔助
+        </button>
         <button type="button" class="ribbon-link-btn" id="open-auto-modal-btn">
           ✨ 自動更新原理
         </button>
+        <span id="last-updated-text" class="sync-time-label">同步時間載入中…</span>
       </div>
     </div>
   </div>
+
+  <!-- 無障礙輔助控制面板（展開式） -->
+  <section class="a11y-drawer" id="a11y-panel" aria-label="無障礙友善設定" hidden>
+    <div class="container a11y-inner">
+      <div class="a11y-head">
+        <strong>♿ 無障礙友善輔助中心（輔具・高齡・視聽友善）</strong>
+        <button type="button" class="btn-soft-pink btn-xs" id="close-a11y-btn">收合 ✕</button>
+      </div>
+      <div class="a11y-controls">
+        <div class="a11y-group">
+          <span class="a11y-label">字體大小：</span>
+          <button type="button" class="a11y-btn active" data-font="100">標準</button>
+          <button type="button" class="a11y-btn" data-font="115">放大 115%</button>
+          <button type="button" class="a11y-btn" data-font="130">特大 130%</button>
+        </div>
+        <button type="button" class="a11y-toggle" id="a11y-contrast-btn" aria-pressed="false">
+          🌗 高對比模式
+        </button>
+        <button type="button" class="a11y-toggle" id="a11y-motion-btn" aria-pressed="false">
+          🧘 減少動態效果
+        </button>
+        <button type="button" class="a11y-toggle" id="a11y-guide-btn" aria-pressed="false">
+          📏 滑鼠閱讀導引線
+        </button>
+        <button type="button" class="a11y-toggle" id="a11y-stop-tts-btn">
+          🔇 停止語音朗讀
+        </button>
+        <button type="button" class="btn-soft-pink btn-xs" id="a11y-reset-btn">
+          ↺ 重設無障礙設定
+        </button>
+      </div>
+    </div>
+  </section>
 
   <!-- 主視覺 Header -->
   <header class="hero-header">
@@ -54,13 +99,16 @@
           <div class="hero-pill-row">
             <span class="cute-pill">🎀 醫護健康展覽情報站</span>
             <span class="cute-pill cute-pill-soft">🌐 國內外展期即時追蹤</span>
+            <button type="button" class="cute-pill cute-pill-action" id="open-quiz-btn">
+              🎯 智慧配對我的專屬展覽
+            </button>
           </div>
           <h1 class="hero-title">
             粉紅醫護展覽公告板
             <span class="hero-sparkle" aria-hidden="true">✿</span>
           </h1>
           <p class="hero-subtitle">
-            專為<strong>輔具</strong>、<strong>長照</strong>、<strong>遠距醫療</strong>與<strong>智慧醫療</strong>領域打造的智慧展覽公告平台，結合互動世界地圖、趨勢圖表與觀展撞期偵測！
+            專為<strong>輔具</strong>、<strong>長照</strong>、<strong>遠距醫療</strong>與<strong>智慧醫療</strong>領域打造的智慧展覽公告平台，支援語音朗讀、無障礙輔助、夜櫻深色模式、互動地圖月曆與撞期偵測！
           </p>
 
           <!-- 統計數字小卡片 -->
@@ -117,13 +165,13 @@
     </div>
   </header>
 
-  <main class="container main-content">
-    <!-- 互動視覺化探索區：世界地圖 & 數據分析圖表 -->
-    <section class="insights-panel" aria-label="展覽地圖與數據分析">
+  <main class="container main-content" id="main-content">
+    <!-- 互動視覺化探索區：世界地圖 / 數據圖表 / 互動月曆 -->
+    <section class="insights-panel" aria-label="展覽地圖、月曆與數據分析">
       <div class="insights-header">
         <div>
-          <h2 class="section-title">🪄 互動探索展覽分佈與趨勢</h2>
-          <p class="insights-sub">點擊地圖座標或圖表色塊，可直接連動篩選下方展覽公告！</p>
+          <h2 class="section-title">🪄 互動探索展覽分佈、月曆與趨勢</h2>
+          <p class="insights-sub">切換地圖、圖表或月曆模式，點擊城市、月份或展覽標籤即可即時連動！</p>
         </div>
         <div class="view-toggle" role="tablist" aria-label="探索檢視切換">
           <button type="button" class="view-btn active" id="tab-map-btn" data-insight="map">
@@ -132,18 +180,21 @@
           <button type="button" class="view-btn" id="tab-chart-btn" data-insight="charts">
             📊 月份與領域圖表
           </button>
+          <button type="button" class="view-btn" id="tab-cal-btn" data-insight="calendar">
+            🗓️ 互動展覽月曆
+          </button>
           <button type="button" class="view-btn" id="tab-hide-btn" data-insight="none">
-            🔽 收合面板
+            🔽 收合
           </button>
         </div>
       </div>
 
-      <!-- 互動世界地圖 + 台灣特寫 -->
+      <!-- 1. 互動世界地圖 + 台灣熱點 -->
       <div class="insight-body" id="insight-map-view">
         <div class="map-layout">
           <div class="map-stage" id="map-stage">
             <div class="map-toolbar">
-              <span class="map-hint">💡 滑鼠移到粉紅愛心定位點可預覽展會，點擊即可篩選該地區</span>
+              <span class="map-hint">💡 滑鼠移到定位點可預覽展會，點擊即可篩選該城市</span>
               <button type="button" class="btn-soft-pink btn-xs" id="map-clear-btn" hidden>
                 ✕ 清除地區鎖定
               </button>
@@ -152,7 +203,6 @@
             <div class="map-tooltip" id="map-tooltip" hidden></div>
           </div>
 
-          <!-- 台灣與重點區域快捷卡片 -->
           <div class="taiwan-inset-card">
             <div class="inset-title-row">
               <h3>🇹🇼 台灣與國際熱點快選</h3>
@@ -163,7 +213,7 @@
         </div>
       </div>
 
-      <!-- 互動趨勢圖表（月份長條圖 + 領域甜甜圈圖） -->
+      <!-- 2. 互動趨勢圖表（月份長條圖 + 領域甜甜圈圖） -->
       <div class="insight-body" id="insight-chart-view" hidden>
         <div class="charts-grid">
           <div class="chart-card">
@@ -181,6 +231,24 @@
             <div class="donut-layout" id="topic-donut-chart"></div>
           </div>
         </div>
+      </div>
+
+      <!-- 3. 互動展覽月曆 -->
+      <div class="insight-body" id="insight-cal-view" hidden>
+        <div class="calendar-toolbar">
+          <div class="cal-nav-group">
+            <button type="button" class="btn-soft-pink btn-xs" id="cal-prev-btn">◀ 上個月</button>
+            <strong id="cal-month-title" class="cal-month-title">2027 年 5 月</strong>
+            <button type="button" class="btn-soft-pink btn-xs" id="cal-next-btn">下個月 ▶</button>
+          </div>
+          <div class="cal-quick-jump" id="cal-quick-jump">
+            <button type="button" class="btn-soft-pink btn-xs" data-ym="2026-12">2026/12 醫療科技展</button>
+            <button type="button" class="btn-soft-pink btn-xs" data-ym="2027-03">2027/03 智慧城市/CSUN</button>
+            <button type="button" class="btn-soft-pink btn-xs" data-ym="2027-05">2027/05 ATLife 輔具展</button>
+            <button type="button" class="btn-soft-pink btn-xs" data-ym="2027-09">2027/09 REHACARE/照顧展</button>
+          </div>
+        </div>
+        <div class="calendar-grid" id="calendar-grid"></div>
       </div>
     </section>
 
@@ -316,11 +384,17 @@
     </section>
   </main>
 
-  <!-- 右下角懸浮：我的觀展口袋清單按鈕 -->
-  <button type="button" class="floating-planner-btn" id="open-planner-btn" aria-label="開啟我的觀展行程清單">
-    <span>💖 我的觀展清單</span>
-    <span class="planner-count-pill" id="planner-count">0</span>
-  </button>
+  <!-- 右下角懸浮按鈕列：展覽比較 + 我的觀展口袋清單 -->
+  <div class="floating-dock">
+    <button type="button" class="floating-compare-btn" id="open-compare-btn" hidden>
+      <span>⚖️ 比較展覽</span>
+      <span class="planner-count-pill" id="compare-count">0</span>
+    </button>
+    <button type="button" class="floating-planner-btn" id="open-planner-btn" aria-label="開啟我的觀展行程清單">
+      <span>💖 我的觀展清單</span>
+      <span class="planner-count-pill" id="planner-count">0</span>
+    </button>
+  </div>
 
   <!-- 側邊抽屜：我的觀展行程表 & 撞期偵測 -->
   <div class="drawer-backdrop" id="planner-backdrop" hidden>
@@ -329,7 +403,7 @@
         <h3 id="planner-title">💖 我的觀展口袋清單</h3>
         <button type="button" class="modal-close" id="close-planner-btn" aria-label="關閉">✕</button>
       </div>
-      <p class="drawer-sub">收藏您感興趣的國內外展覽，系統會自動幫您檢查展期是否撞期，並支援整批匯出！</p>
+      <p class="drawer-sub">收藏您感興趣的國內外展覽，系統會自動檢查是否撞期，並支援匯出或直接列印行程單！</p>
 
       <div class="conflict-alert" id="conflict-alert" hidden></div>
 
@@ -340,13 +414,60 @@
           📅 匯出全部行事曆 (.ics)
         </button>
         <button type="button" class="btn-soft-pink" id="export-csv-btn">
-          📊 匯出展覽表格 (.csv)
+          📊 匯出表格 (.csv)
+        </button>
+        <button type="button" class="btn-soft-pink" id="print-planner-btn">
+          🖨️ 列印行程單
         </button>
         <button type="button" class="btn-soft-pink" id="clear-planner-btn">
           🗑️ 清空
         </button>
       </div>
     </aside>
+  </div>
+
+  <!-- 展覽 PK 比較彈窗 -->
+  <div class="modal-backdrop" id="compare-modal" hidden>
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="compare-title">
+      <div class="modal-header">
+        <h3 id="compare-title">⚖️ 展覽並排比較表（最多 3 場）</h3>
+        <button type="button" class="modal-close" id="close-compare-btn" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body" id="compare-body"></div>
+    </div>
+  </div>
+
+  <!-- 智慧配對展覽小精靈彈窗 -->
+  <div class="modal-backdrop" id="quiz-modal" hidden>
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="quiz-title">
+      <div class="modal-header">
+        <h3 id="quiz-title">🎯 智慧觀展配對精靈</h3>
+        <button type="button" class="modal-close" id="close-quiz-btn" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="drawer-sub" style="margin-top: 10px;">選擇您的身份與需求，立即為您算出最適合前往的國內外展覽！</p>
+        <div class="quiz-options">
+          <div class="quiz-block">
+            <strong>1️⃣ 您最關注的角色／需求：</strong>
+            <div class="chip-row" id="quiz-role-chips" style="margin-top: 8px;">
+              <button type="button" class="filter-chip active" data-role="caregiver">🏡 長輩／照顧者與居家輔具</button>
+              <button type="button" class="filter-chip" data-role="clinician">🩺 醫護／長照機構專業人員</button>
+              <button type="button" class="filter-chip" data-role="tech">🤖 智慧醫療／遠距科技開發</button>
+              <button type="button" class="filter-chip" data-role="student">🎓 學生研究／全面探索</button>
+            </div>
+          </div>
+          <div class="quiz-block">
+            <strong>2️⃣ 希望的參展範圍：</strong>
+            <div class="chip-row" id="quiz-scope-chips" style="margin-top: 8px;">
+              <button type="button" class="filter-chip active" data-qscope="all">🌐 國內外皆可</button>
+              <button type="button" class="filter-chip" data-qscope="domestic">🇹🇼 僅限台灣國內展覽</button>
+              <button type="button" class="filter-chip" data-qscope="international">✈️ 想看國外大型展覽</button>
+            </div>
+          </div>
+        </div>
+        <div id="quiz-results" class="quiz-results"></div>
+      </div>
+    </div>
   </div>
 
   <!-- 展覽詳細資訊與相似推薦彈窗 -->
@@ -408,7 +529,7 @@
       <div>
         <p class="footer-title">🎀 粉紅醫護展覽公告板｜期末作業專案</p>
         <p class="footer-note">
-          僅收錄國內外「輔具・長照・遠距醫療・智慧醫療」展覽資訊・透過 GitHub Actions 每日自動更新資料並部署於 GitHub Pages
+          僅收錄國內外「輔具・長照・遠距醫療・智慧醫療」展覽資訊・具備無障礙輔助、深色模式與 GitHub Actions 每日自動更新
         </p>
       </div>
       <div class="footer-links">

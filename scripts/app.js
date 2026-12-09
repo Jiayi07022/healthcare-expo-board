@@ -6,23 +6,52 @@ const TOPIC_META = {
 };
 
 const CITY_COORDS = {
-  台北: { lat: 25.03, lng: 121.56, label: '台北・台灣' },
-  高雄: { lat: 22.62, lng: 120.30, label: '高雄・台灣' },
-  東京: { lat: 35.68, lng: 139.76, label: '東京・日本' },
-  上海: { lat: 31.23, lng: 121.47, label: '上海・中國' },
-  曼谷: { lat: 13.75, lng: 100.50, label: '曼谷・泰國' },
-  杜拜: { lat: 25.20, lng: 55.27, label: '杜拜・阿聯' },
-  杜塞道夫: { lat: 51.22, lng: 6.77, label: '杜塞道夫・德國' },
-  倫敦: { lat: 51.50, lng: -0.12, label: '倫敦・英國' },
-  伯明罕: { lat: 52.48, lng: -1.89, label: '伯明罕・英國' },
-  加州長灘: { lat: 33.77, lng: -118.19, label: '長灘・美國' },
-  加州安那翰: { lat: 33.83, lng: -117.91, label: '安那翰・美國' },
-  芝加哥: { lat: 41.87, lng: -87.62, label: '芝加哥・美國' },
-  奧蘭多: { lat: 28.53, lng: -81.37, label: '奧蘭多・美國' }
+  台北: { lat: 25.03, lng: 121.56, label: '台北・台灣', tz: 'UTC+8（台灣標準時間）' },
+  高雄: { lat: 22.62, lng: 120.30, label: '高雄・台灣', tz: 'UTC+8（台灣標準時間）' },
+  東京: { lat: 35.68, lng: 139.76, label: '東京・日本', tz: 'UTC+9（比台灣快 1 小時）' },
+  上海: { lat: 31.23, lng: 121.47, label: '上海・中國', tz: 'UTC+8（與台灣同時間）' },
+  曼谷: { lat: 13.75, lng: 100.50, label: '曼谷・泰國', tz: 'UTC+7（比台灣慢 1 小時）' },
+  杜拜: { lat: 25.20, lng: 55.27, label: '杜拜・阿聯', tz: 'UTC+4（比台灣慢 4 小時）' },
+  杜塞道夫: { lat: 51.22, lng: 6.77, label: '杜塞道夫・德國', tz: 'UTC+1 / UTC+2（歐洲中部時間）' },
+  倫敦: { lat: 51.50, lng: -0.12, label: '倫敦・英國', tz: 'UTC+0 / UTC+1（格林威治時間）' },
+  伯明罕: { lat: 52.48, lng: -1.89, label: '伯明罕・英國', tz: 'UTC+0 / UTC+1（格林威治時間）' },
+  加州長灘: { lat: 33.77, lng: -118.19, label: '長灘・美國', tz: 'UTC-8（太平洋時間）' },
+  加州安那翰: { lat: 33.83, lng: -117.91, label: '安那翰・美國', tz: 'UTC-8（太平洋時間）' },
+  芝加哥: { lat: 41.87, lng: -87.62, label: '芝加哥・美國', tz: 'UTC-6 / UTC-5（美中時間）' },
+  奧蘭多: { lat: 28.53, lng: -81.37, label: '奧蘭多・美國', tz: 'UTC-5 / UTC-4（美東時間）' }
+};
+
+const QUIZ_PROFILES = {
+  caregiver: {
+    weights: { 輔具: 5, 長照: 5, 遠距醫療: 2, 智慧醫療: 1 },
+    reason: '重點展出居家無障礙輔具、行動移位與銀髮照顧實用服務'
+  },
+  clinician: {
+    weights: { 長照: 4, 智慧醫療: 4, 遠距醫療: 3, 輔具: 3 },
+    reason: '適合醫療與長照機構考察智慧照護流程與臨床設備'
+  },
+  tech: {
+    weights: { 智慧醫療: 5, 遠距醫療: 5, 輔具: 2, 長照: 1 },
+    reason: '聚焦 AI 醫療決策、遠距健康監測與數位醫療生態系統'
+  },
+  student: {
+    weights: { 輔具: 3, 長照: 3, 遠距醫療: 3, 智慧醫療: 3 },
+    reason: '跨足四大領域、展區多元且極具產業趨勢研究價值'
+  }
 };
 
 const STORAGE_SAVED_KEY = 'pink-expo-saved-ids';
+const STORAGE_COMPARE_KEY = 'pink-expo-compare-ids';
 const STORAGE_THEME_KEY = 'pink-expo-theme';
+const STORAGE_MODE_KEY = 'pink-expo-mode';
+const STORAGE_A11Y_KEY = 'pink-expo-a11y';
+
+const defaultA11y = {
+  font: '100',
+  highContrast: false,
+  reduceMotion: false,
+  readingGuide: false
+};
 
 const state = {
   expos: [],
@@ -39,12 +68,29 @@ const state = {
   sort: 'upcoming-first',
   viewMode: 'grid',
   insightTab: 'map',
+  calYear: 2027,
+  calMonth: 5,
+  quizRole: 'caregiver',
+  quizScope: 'all',
   savedIds: new Set(JSON.parse(localStorage.getItem(STORAGE_SAVED_KEY) || '[]')),
-  spotlightExpo: null
+  compareIds: new Set(JSON.parse(localStorage.getItem(STORAGE_COMPARE_KEY) || '[]')),
+  a11y: { ...defaultA11y, ...JSON.parse(localStorage.getItem(STORAGE_A11Y_KEY) || '{}') },
+  spotlightExpo: null,
+  speakingId: null
 };
 
 const els = {
   lastUpdatedText: document.getElementById('last-updated-text'),
+  darkModeBtn: document.getElementById('dark-mode-btn'),
+  openA11yBtn: document.getElementById('open-a11y-btn'),
+  closeA11yBtn: document.getElementById('close-a11y-btn'),
+  a11yPanel: document.getElementById('a11y-panel'),
+  a11yContrastBtn: document.getElementById('a11y-contrast-btn'),
+  a11yMotionBtn: document.getElementById('a11y-motion-btn'),
+  a11yGuideBtn: document.getElementById('a11y-guide-btn'),
+  a11yStopTtsBtn: document.getElementById('a11y-stop-tts-btn'),
+  a11yResetBtn: document.getElementById('a11y-reset-btn'),
+  readingGuide: document.getElementById('reading-guide'),
   statTotal: document.getElementById('stat-total'),
   statUpcoming: document.getElementById('stat-upcoming'),
   statDomestic: document.getElementById('stat-domestic'),
@@ -58,9 +104,11 @@ const els = {
   cdSecs: document.getElementById('cd-secs'),
   tabMapBtn: document.getElementById('tab-map-btn'),
   tabChartBtn: document.getElementById('tab-chart-btn'),
+  tabCalBtn: document.getElementById('tab-cal-btn'),
   tabHideBtn: document.getElementById('tab-hide-btn'),
   insightMapView: document.getElementById('insight-map-view'),
   insightChartView: document.getElementById('insight-chart-view'),
+  insightCalView: document.getElementById('insight-cal-view'),
   worldMapWrap: document.getElementById('world-map-wrap'),
   mapStage: document.getElementById('map-stage'),
   mapTooltip: document.getElementById('map-tooltip'),
@@ -68,6 +116,11 @@ const els = {
   hotspotList: document.getElementById('hotspot-list'),
   monthBarChart: document.getElementById('month-bar-chart'),
   topicDonutChart: document.getElementById('topic-donut-chart'),
+  calPrevBtn: document.getElementById('cal-prev-btn'),
+  calNextBtn: document.getElementById('cal-next-btn'),
+  calMonthTitle: document.getElementById('cal-month-title'),
+  calQuickJump: document.getElementById('cal-quick-jump'),
+  calendarGrid: document.getElementById('calendar-grid'),
   resultCounter: document.getElementById('result-counter'),
   topicChips: document.getElementById('topic-chips'),
   searchInput: document.getElementById('search-input'),
@@ -91,7 +144,19 @@ const els = {
   plannerList: document.getElementById('planner-list'),
   exportAllIcsBtn: document.getElementById('export-all-ics-btn'),
   exportCsvBtn: document.getElementById('export-csv-btn'),
+  printPlannerBtn: document.getElementById('print-planner-btn'),
   clearPlannerBtn: document.getElementById('clear-planner-btn'),
+  openCompareBtn: document.getElementById('open-compare-btn'),
+  compareCount: document.getElementById('compare-count'),
+  compareModal: document.getElementById('compare-modal'),
+  compareBody: document.getElementById('compare-body'),
+  closeCompareBtn: document.getElementById('close-compare-btn'),
+  openQuizBtn: document.getElementById('open-quiz-btn'),
+  quizModal: document.getElementById('quiz-modal'),
+  closeQuizBtn: document.getElementById('close-quiz-btn'),
+  quizRoleChips: document.getElementById('quiz-role-chips'),
+  quizScopeChips: document.getElementById('quiz-scope-chips'),
+  quizResults: document.getElementById('quiz-results'),
   detailModal: document.getElementById('detail-modal'),
   detailTitle: document.getElementById('detail-title'),
   detailBody: document.getElementById('detail-body'),
@@ -119,6 +184,12 @@ function getTodayIso() {
   const m = String(now.getMonth() + 1).padStart(2, '0');
   const d = String(now.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
+}
+
+function getDurationDays(start, end) {
+  const s = new Date(`${start}T00:00:00`).getTime();
+  const e = new Date(`${end}T00:00:00`).getTime();
+  return Math.max(1, Math.round((e - s) / (1000 * 60 * 60 * 24)) + 1);
 }
 
 function computeExpoStatus(expo) {
@@ -164,9 +235,10 @@ function showToast(message) {
   els.toast.textContent = message;
   els.toast.classList.add('show');
   clearTimeout(showToast._timer);
-  showToast._timer = setTimeout(() => els.toast.classList.remove('show'), 2400);
+  showToast._timer = setTimeout(() => els.toast.classList.remove('show'), 2500);
 }
 
+/* 主題、深色模式與無障礙設定 */
 function applyTheme(theme) {
   const valid = ['strawberry', 'peach', 'taro'].includes(theme) ? theme : 'strawberry';
   document.documentElement.setAttribute('data-theme', valid);
@@ -174,6 +246,62 @@ function applyTheme(theme) {
   document.querySelectorAll('.theme-dot').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.theme === valid);
   });
+}
+
+function applyMode(mode) {
+  const valid = mode === 'dark' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-mode', valid);
+  localStorage.setItem(STORAGE_MODE_KEY, valid);
+  const isDark = valid === 'dark';
+  els.darkModeBtn.setAttribute('aria-pressed', String(isDark));
+  els.darkModeBtn.textContent = isDark ? '☀️ 淺色模式' : '🌙 深色模式';
+  renderWorldMap();
+}
+
+function applyA11y() {
+  const { font, highContrast, reduceMotion, readingGuide } = state.a11y;
+  document.documentElement.setAttribute('data-font', font);
+  document.documentElement.classList.toggle('a11y-high-contrast', Boolean(highContrast));
+  document.documentElement.classList.toggle('a11y-reduce-motion', Boolean(reduceMotion));
+  els.readingGuide.hidden = !readingGuide;
+
+  document.querySelectorAll('.a11y-btn[data-font]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.font === font);
+  });
+  els.a11yContrastBtn.setAttribute('aria-pressed', String(Boolean(highContrast)));
+  els.a11yMotionBtn.setAttribute('aria-pressed', String(Boolean(reduceMotion)));
+  els.a11yGuideBtn.setAttribute('aria-pressed', String(Boolean(readingGuide)));
+
+  localStorage.setItem(STORAGE_A11Y_KEY, JSON.stringify(state.a11y));
+}
+
+function stopSpeech() {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  state.speakingId = null;
+}
+
+function speakExpo(expo) {
+  if (!('speechSynthesis' in window)) {
+    return showToast('此瀏覽器不支援語音朗讀功能');
+  }
+  if (state.speakingId === expo.id) {
+    stopSpeech();
+    return showToast('🔇 已停止語音朗讀');
+  }
+  stopSpeech();
+  const status = computeExpoStatus(expo);
+  const text = `${expo.title}，${expo.scope === 'domestic' ? '國內展覽' : `國外展覽，位於${expo.country}`}。展期為 ${expo.startDate} 到 ${expo.endDate}，目前狀態：${status.label.replace(/[^\u4e00-\u9fa5a-zA-Z0-9\s]/g, '')}。展覽地點在${expo.city}，${expo.venue}。主題包含${expo.categories.join('、')}。${expo.summary}`;
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'zh-TW';
+  utter.rate = 1.0;
+  utter.onend = () => {
+    state.speakingId = null;
+  };
+  state.speakingId = expo.id;
+  window.speechSynthesis.speak(utter);
+  showToast(`🔊 正在朗讀「${expo.title}」展覽資訊…`);
 }
 
 function updateSpotlight() {
@@ -216,6 +344,14 @@ function projectCoord(lat, lng) {
 }
 
 function renderWorldMap() {
+  if (!els.worldMapWrap) return;
+  const isDark = document.documentElement.getAttribute('data-mode') === 'dark';
+  const landFill = isDark ? '#4a293c' : '#ffd6e0';
+  const landStroke = isDark ? '#8a4c6e' : '#ffb3c6';
+  const oceanTop = isDark ? '#1e121a' : '#fff8fa';
+  const oceanBottom = isDark ? '#2a1824' : '#fff0f5';
+  const gridColor = isDark ? '#3c2233' : '#ffe0ea';
+
   const byCity = new Map();
   for (const expo of state.expos) {
     if (!CITY_COORDS[expo.city]) continue;
@@ -224,12 +360,12 @@ function renderWorldMap() {
   }
 
   const continentPaths = `
-    <path d="M55 72 L185 52 L245 86 L232 135 L195 162 L162 182 L145 168 L112 152 L72 122 Z" fill="#ffd6e0" stroke="#ffb3c6" stroke-width="1.5"/>
-    <path d="M180 198 L228 212 L252 248 L228 318 L200 342 L188 286 L172 242 Z" fill="#ffd6e0" stroke="#ffb3c6" stroke-width="1.5"/>
-    <path d="M352 62 L442 52 L465 82 L448 118 L398 128 L358 112 L346 88 Z" fill="#ffd6e0" stroke="#ffb3c6" stroke-width="1.5"/>
-    <path d="M362 142 L438 138 L472 178 L465 235 L432 288 L392 272 L372 212 L352 175 Z" fill="#ffd6e0" stroke="#ffb3c6" stroke-width="1.5"/>
-    <path d="M452 68 L628 56 L705 88 L685 152 L635 182 L582 192 L528 175 L485 152 L455 112 Z" fill="#ffd6e0" stroke="#ffb3c6" stroke-width="1.5"/>
-    <path d="M622 248 L698 242 L718 282 L688 308 L632 296 Z" fill="#ffd6e0" stroke="#ffb3c6" stroke-width="1.5"/>
+    <path d="M55 72 L185 52 L245 86 L232 135 L195 162 L162 182 L145 168 L112 152 L72 122 Z" fill="${landFill}" stroke="${landStroke}" stroke-width="1.5"/>
+    <path d="M180 198 L228 212 L252 248 L228 318 L200 342 L188 286 L172 242 Z" fill="${landFill}" stroke="${landStroke}" stroke-width="1.5"/>
+    <path d="M352 62 L442 52 L465 82 L448 118 L398 128 L358 112 L346 88 Z" fill="${landFill}" stroke="${landStroke}" stroke-width="1.5"/>
+    <path d="M362 142 L438 138 L472 178 L465 235 L432 288 L392 272 L372 212 L352 175 Z" fill="${landFill}" stroke="${landStroke}" stroke-width="1.5"/>
+    <path d="M452 68 L628 56 L705 88 L685 152 L635 182 L582 192 L528 175 L485 152 L455 112 Z" fill="${landFill}" stroke="${landStroke}" stroke-width="1.5"/>
+    <path d="M622 248 L698 242 L718 282 L688 308 L632 296 Z" fill="${landFill}" stroke="${landStroke}" stroke-width="1.5"/>
     <path d="M664 134 L672 130 L674 146 L666 150 Z" fill="#fb6f92"/>
   `;
 
@@ -255,12 +391,12 @@ function renderWorldMap() {
     <svg viewBox="0 0 800 390" role="img" aria-label="全球與台灣展覽分佈地圖">
       <defs>
         <linearGradient id="oceanGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#fff8fa" />
-          <stop offset="100%" stop-color="#fff0f5" />
+          <stop offset="0%" stop-color="${oceanTop}" />
+          <stop offset="100%" stop-color="${oceanBottom}" />
         </linearGradient>
       </defs>
       <rect width="800" height="390" rx="16" fill="url(#oceanGrad)" />
-      <g stroke="#ffe0ea" stroke-width="1" stroke-dasharray="4 4">
+      <g stroke="${gridColor}" stroke-width="1" stroke-dasharray="4 4">
         <line x1="0" y1="195" x2="800" y2="195" />
         <line x1="400" y1="0" x2="400" y2="390" />
       </g>
@@ -289,22 +425,30 @@ function renderWorldMap() {
       els.mapTooltip.style.top = `${Math.max(10, rect.top - stageRect.top - 12)}px`;
     };
 
+    const toggleCity = () => {
+      state.selectedCity = state.selectedCity === city ? 'all' : city;
+      renderMapAndHotspots();
+      renderAll();
+      if (state.selectedCity !== 'all') showToast(`📍 已篩選「${city}」的展覽公告`);
+    };
+
     pin.addEventListener('mouseenter', showTip);
     pin.addEventListener('focus', showTip);
     pin.addEventListener('mouseleave', () => {
       els.mapTooltip.hidden = true;
     });
-    pin.addEventListener('click', () => {
-      state.selectedCity = state.selectedCity === city ? 'all' : city;
-      renderMapAndHotspots();
-      renderAll();
-      if (state.selectedCity !== 'all') {
-        showToast(`📍 已篩選「${city}」的展覽公告`);
+    pin.addEventListener('blur', () => {
+      els.mapTooltip.hidden = true;
+    });
+    pin.addEventListener('click', toggleCity);
+    pin.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleCity();
       }
     });
   });
 
-  // 右側熱點快選清單
   const sortedCities = [...byCity.entries()].sort((a, b) => {
     if (a[1][0].scope !== b[1][0].scope) return a[1][0].scope === 'domestic' ? -1 : 1;
     return b[1].length - a[1].length;
@@ -338,7 +482,6 @@ function renderMapAndHotspots() {
 }
 
 function renderCharts() {
-  // 1. 月份分佈長條圖
   const monthCounts = Array.from({ length: 12 }, (_, idx) => {
     const m = idx + 1;
     const count = state.expos.filter((e) => {
@@ -374,7 +517,6 @@ function renderCharts() {
     });
   });
 
-  // 2. 四大領域甜甜圈圖
   const topics = Object.keys(TOPIC_META);
   const counts = topics.map((t) => ({
     topic: t,
@@ -382,7 +524,6 @@ function renderCharts() {
     count: state.expos.filter((e) => (e.categories || []).includes(t)).length
   }));
   const totalTags = Math.max(1, counts.reduce((sum, item) => sum + item.count, 0));
-
   const radius = 56;
   const circumference = 2 * Math.PI * radius;
   let offset = 0;
@@ -399,8 +540,8 @@ function renderCharts() {
   els.topicDonutChart.innerHTML = `
     <svg width="152" height="152" viewBox="0 0 152 152" role="img" aria-label="四大領域展覽佔比甜甜圈圖">
       <g transform="rotate(-90 76 76)">${arcs}</g>
-      <text x="76" y="73" text-anchor="middle" font-size="18" font-weight="900" fill="#4a2535">${state.expos.length}</text>
-      <text x="76" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#7e5a68">場展覽</text>
+      <text x="76" y="73" text-anchor="middle" font-size="18" font-weight="900" fill="currentColor">${state.expos.length}</text>
+      <text x="76" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">場展覽</text>
     </svg>
     <div class="donut-legend">
       ${counts
@@ -428,6 +569,48 @@ function renderCharts() {
       renderCharts();
       renderAll();
     });
+  });
+}
+
+/* 互動月曆 */
+function renderCalendar() {
+  const year = state.calYear;
+  const month = state.calMonth;
+  els.calMonthTitle.textContent = `${year} 年 ${month} 月`;
+
+  const firstDay = new Date(year, month - 1, 1).getDay();
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+
+  const cells = weekdays.map((d) => `<div class="cal-weekday">${d}</div>`);
+  for (let i = 0; i < firstDay; i += 1) {
+    cells.push('<div class="cal-cell is-empty"></div>');
+  }
+
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const dayExpos = state.expos.filter((e) => iso >= e.startDate && iso <= e.endDate);
+    const pills = dayExpos
+      .slice(0, 2)
+      .map(
+        (e) =>
+          `<button type="button" class="cal-expo-pill ${e.scope === 'international' ? 'is-intl' : ''} js-cal-expo" data-id="${escapeHtml(e.id)}" title="${escapeHtml(e.title)}">${escapeHtml(e.title)}</button>`
+      )
+      .join('');
+    const more = dayExpos.length > 2 ? `<span style="font-size:0.68rem;color:var(--pink-600);font-weight:700;">+${dayExpos.length - 2} 場</span>` : '';
+
+    cells.push(`
+      <div class="cal-cell ${dayExpos.length > 0 ? 'has-expo' : ''}">
+        <span class="cal-day-num">${day}</span>
+        ${pills}
+        ${more}
+      </div>
+    `);
+  }
+
+  els.calendarGrid.innerHTML = cells.join('');
+  els.calendarGrid.querySelectorAll('.js-cal-expo').forEach((btn) => {
+    btn.addEventListener('click', () => openExpoDetail(btn.dataset.id));
   });
 }
 
@@ -548,30 +731,35 @@ function renderExpos() {
           : `<span class="scope-badge scope-international">🌍 國外・${escapeHtml(expo.country)}</span>`;
 
       const isSaved = state.savedIds.has(expo.id);
-      const heartBtn = `<button type="button" class="heart-save-btn ${isSaved ? 'saved' : ''} js-save-btn" data-id="${escapeHtml(expo.id)}">${isSaved ? '♥ 已收藏' : '♡ 收藏行程'}</button>`;
-      const dateRange = formatDateRange(expo.startDate, expo.endDate);
+      const isCompared = state.compareIds.has(expo.id);
       const safeId = escapeHtml(expo.id);
+      const dateRange = formatDateRange(expo.startDate, expo.endDate);
+      const daysCount = getDurationDays(expo.startDate, expo.endDate);
+
+      const heartBtn = `<button type="button" class="heart-save-btn ${isSaved ? 'saved' : ''} js-save-btn" data-id="${safeId}" aria-pressed="${isSaved}">${isSaved ? '♥ 已收藏' : '♡ 收藏'}</button>`;
+      const compareBtn = `<button type="button" class="heart-save-btn ${isCompared ? 'saved' : ''} js-compare-btn" data-id="${safeId}" aria-pressed="${isCompared}" title="加入並排比較">${isCompared ? '⚖️ 已選' : '⚖️ 比較'}</button>`;
 
       if (state.viewMode === 'timeline') {
         return `
           <article class="expo-card ${expo._status.key === 'ended' ? 'is-ended' : ''} ${isSaved ? 'is-saved' : ''}">
             <div class="timeline-date-col">
               <div class="timeline-date-main">${escapeHtml(dateRange)}</div>
-              <div class="timeline-date-sub">${escapeHtml(expo.city)}・${escapeHtml(expo._status.label)}</div>
+              <div class="timeline-date-sub">${escapeHtml(expo.city)}・共 ${daysCount} 天・${escapeHtml(expo._status.label)}</div>
             </div>
             <div>
               <div class="badge-group" style="margin-bottom: 8px;">
                 ${scopeBadge}
                 ${heartBtn}
+                ${compareBtn}
                 ${renderTopicTags(expo.categories)}
               </div>
-              <h3 class="expo-title js-detail-trigger" data-id="${safeId}">${escapeHtml(expo.title)}</h3>
+              <h3 class="expo-title js-detail-trigger" data-id="${safeId}" tabindex="0">${escapeHtml(expo.title)}</h3>
               <p class="expo-en-title">${escapeHtml(expo.enTitle)} ｜ 📍 ${escapeHtml(expo.venue)}</p>
               <p class="expo-desc" style="margin-top: 8px;">${escapeHtml(expo.summary)}</p>
             </div>
             <div class="expo-actions" style="border-top: none; padding-top: 0; flex-direction: column;">
               <button type="button" class="btn-primary-pink js-detail-trigger" data-id="${safeId}">✨ 展覽詳情</button>
-              <a class="btn-soft-pink" href="${escapeHtml(expo.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">官網 ↗</a>
+              <button type="button" class="btn-soft-pink js-tts-btn" data-id="${safeId}">🔊 朗讀</button>
             </div>
           </article>
         `;
@@ -584,18 +772,21 @@ function renderExpos() {
               ${scopeBadge}
               <span class="status-badge ${expo._status.badgeClass}">${escapeHtml(expo._status.label)}</span>
             </div>
-            ${heartBtn}
+            <div class="card-mini-tools">
+              ${compareBtn}
+              ${heartBtn}
+            </div>
           </div>
 
           <div>
-            <h3 class="expo-title js-detail-trigger" data-id="${safeId}">${escapeHtml(expo.title)}</h3>
+            <h3 class="expo-title js-detail-trigger" data-id="${safeId}" tabindex="0">${escapeHtml(expo.title)}</h3>
             <p class="expo-en-title">${escapeHtml(expo.enTitle)}</p>
           </div>
 
           <div class="topic-tags">${renderTopicTags(expo.categories)}</div>
 
           <div class="expo-info-list">
-            <div class="info-row"><span class="info-icon">🗓️</span><span><strong>展期：</strong>${escapeHtml(dateRange)}</span></div>
+            <div class="info-row"><span class="info-icon">🗓️</span><span><strong>展期：</strong>${escapeHtml(dateRange)}（共 ${daysCount} 天）</span></div>
             <div class="info-row"><span class="info-icon">📍</span><span><strong>地點：</strong>${escapeHtml(expo.city)}｜${escapeHtml(expo.venue)}</span></div>
             <div class="info-row"><span class="info-icon">🎀</span><span><strong>主辦：</strong>${escapeHtml(expo.organizer)}</span></div>
           </div>
@@ -605,6 +796,7 @@ function renderExpos() {
           <div class="expo-actions">
             <a class="btn-primary-pink" href="${escapeHtml(expo.url)}" target="_blank" rel="noopener noreferrer">前往官網 ↗</a>
             <button type="button" class="btn-soft-pink js-detail-trigger" data-id="${safeId}">✨ 詳情</button>
+            <button type="button" class="btn-soft-pink js-tts-btn" data-id="${safeId}" title="語音朗讀展覽資訊">🔊</button>
             <button type="button" class="btn-soft-pink js-ics-btn" data-id="${safeId}" title="下載 .ics 行事曆">📅</button>
             <button type="button" class="btn-soft-pink js-copy-btn" data-id="${safeId}" title="複製資訊">📋</button>
           </div>
@@ -718,6 +910,146 @@ function toggleSaveExpo(id) {
   renderExpos();
 }
 
+function toggleCompareExpo(id) {
+  if (state.compareIds.has(id)) {
+    state.compareIds.delete(id);
+    showToast('已從比較表移除');
+  } else {
+    if (state.compareIds.size >= 3) {
+      return showToast('⚖️ 最多可同時比較 3 場展覽喔！');
+    }
+    state.compareIds.add(id);
+    showToast('⚖️ 已加入展覽比較表！');
+  }
+  localStorage.setItem(STORAGE_COMPARE_KEY, JSON.stringify([...state.compareIds]));
+  updateCompareDock();
+  renderExpos();
+}
+
+function updateCompareDock() {
+  const count = state.compareIds.size;
+  els.compareCount.textContent = count;
+  els.openCompareBtn.hidden = count === 0;
+}
+
+function openCompareModal() {
+  const list = state.expos.filter((e) => state.compareIds.has(e.id));
+  if (list.length === 0) return showToast('請先在卡片上點選「⚖️ 比較」');
+
+  const topics = ['輔具', '長照', '遠距醫療', '智慧醫療'];
+  const headerCols = list
+    .map(
+      (e) =>
+        `<th>${escapeHtml(e.title)}<br/><small style="font-weight:600;color:var(--text-muted);">${escapeHtml(e.city)}</small></th>`
+    )
+    .join('');
+
+  const rows = [
+    ['地區範圍', ...list.map((e) => (e.scope === 'domestic' ? '🇹🇼 國內展覽' : `🌍 國外 (${e.country})`))],
+    ['展覽日期', ...list.map((e) => `${formatDateRange(e.startDate, e.endDate)}（${getDurationDays(e.startDate, e.endDate)} 天）`)],
+    ['目前狀態', ...list.map((e) => computeExpoStatus(e).label)],
+    ['展覽場館', ...list.map((e) => e.venue)],
+    ['主辦單位', ...list.map((e) => e.organizer)],
+    ...topics.map((t) => [
+      `${TOPIC_META[t].icon} ${t}`,
+      ...list.map((e) => ((e.categories || []).includes(t) ? '✅ 有涵蓋' : '—'))
+    ]),
+    [
+      '官網連結',
+      ...list.map(
+        (e) =>
+          `<a href="${escapeHtml(e.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--pink-600);font-weight:700;">前往官網 ↗</a>`
+      )
+    ]
+  ];
+
+  els.compareBody.innerHTML = `
+    <div class="compare-table-wrap">
+      <table class="compare-table">
+        <thead>
+          <tr><th>比較項目</th>${headerCols}</tr>
+        </thead>
+        <tbody>
+          ${rows
+            .map(
+              (r, idx) =>
+                `<tr><td><strong>${escapeHtml(r[0])}</strong></td>${r
+                  .slice(1)
+                  .map((cell) => `<td>${idx === rows.length - 1 ? cell : escapeHtml(cell)}</td>`)
+                  .join('')}</tr>`
+            )
+            .join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="expo-actions" style="margin-top: 14px;">
+      <button type="button" class="btn-soft-pink" id="clear-compare-btn">🗑️ 清空比較項目</button>
+    </div>
+  `;
+
+  document.getElementById('clear-compare-btn')?.addEventListener('click', () => {
+    state.compareIds.clear();
+    localStorage.setItem(STORAGE_COMPARE_KEY, '[]');
+    updateCompareDock();
+    renderExpos();
+    els.compareModal.hidden = true;
+  });
+
+  els.compareModal.hidden = false;
+}
+
+function renderQuizResults() {
+  const profile = QUIZ_PROFILES[state.quizRole] || QUIZ_PROFILES.caregiver;
+  const scored = state.expos
+    .map((e) => ({ ...e, _status: computeExpoStatus(e) }))
+    .filter((e) => state.quizScope === 'all' || e.scope === state.quizScope)
+    .filter((e) => e._status.key !== 'ended')
+    .map((e) => {
+      const score = (e.categories || []).reduce((acc, c) => acc + (profile.weights[c] || 1), 0);
+      return { expo: e, score };
+    })
+    .sort((a, b) => b.score - a.score || a.expo.startDate.localeCompare(b.expo.startDate))
+    .slice(0, 4);
+
+  if (scored.length === 0) {
+    els.quizResults.innerHTML = '<p style="color:var(--text-muted);">暫無符合的未來展覽。</p>';
+    return;
+  }
+
+  els.quizResults.innerHTML = scored
+    .map(({ expo }, idx) => {
+      const saved = state.savedIds.has(expo.id);
+      return `
+        <div class="quiz-rec-card">
+          <div>
+            <h4>Top ${idx + 1}・${escapeHtml(expo.title)}（${escapeHtml(expo.city)}）</h4>
+            <p>🗓️ ${escapeHtml(formatDateRange(expo.startDate, expo.endDate))} ｜ 💡 ${escapeHtml(profile.reason)}</p>
+            <div class="topic-tags" style="margin-top:6px;">${renderTopicTags(expo.categories)}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn-soft-pink js-quiz-detail" data-id="${escapeHtml(expo.id)}">✨ 詳情</button>
+            <button type="button" class="btn-primary-pink js-quiz-save" data-id="${escapeHtml(expo.id)}">${saved ? '♥ 已收藏' : '♡ 收藏'}</button>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  els.quizResults.querySelectorAll('.js-quiz-detail').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      els.quizModal.hidden = true;
+      openExpoDetail(btn.dataset.id);
+    });
+  });
+
+  els.quizResults.querySelectorAll('.js-quiz-save').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      toggleSaveExpo(btn.dataset.id);
+      renderQuizResults();
+    });
+  });
+}
+
 function detectConflicts(savedExpos) {
   const conflicts = [];
   for (let i = 0; i < savedExpos.length; i += 1) {
@@ -752,7 +1084,7 @@ function renderPlanner() {
       <div class="empty-state" style="padding: 28px 16px;">
         <p style="font-size: 1.6rem; margin: 0 0 6px;">🎀</p>
         <p style="margin: 0; font-weight: 700;">目前還沒有收藏展覽喔！</p>
-        <p style="margin: 4px 0 0; font-size: 0.82rem;">點擊展覽卡片右上角的「♡ 收藏行程」就能加入規劃。</p>
+        <p style="margin: 4px 0 0; font-size: 0.82rem;">點擊展覽卡片右上角的「♡ 收藏」就能加入規劃。</p>
       </div>
     `;
     return;
@@ -784,6 +1116,8 @@ function openExpoDetail(id) {
   if (!expo) return;
 
   const status = computeExpoStatus(expo);
+  const days = getDurationDays(expo.startDate, expo.endDate);
+  const tz = CITY_COORDS[expo.city]?.tz || '依主辦國當地時間為準';
   const related = state.expos
     .filter((other) => other.id !== expo.id)
     .map((other) => ({
@@ -806,8 +1140,9 @@ function openExpoDetail(id) {
     </div>
 
     <div class="detail-hero-box">
-      <div><strong>🗓️ 展覽日期：</strong>${escapeHtml(formatDateRange(expo.startDate, expo.endDate))}</div>
+      <div><strong>🗓️ 展覽日期：</strong>${escapeHtml(formatDateRange(expo.startDate, expo.endDate))}（共 ${days} 天）</div>
       <div><strong>📍 展覽地點：</strong>${escapeHtml(expo.city)}｜${escapeHtml(expo.venue)}</div>
+      <div><strong>🕒 當地時區：</strong>${escapeHtml(tz)}</div>
       <div><strong>🎀 主辦單位：</strong>${escapeHtml(expo.organizer)}</div>
       <div><strong>🔗 官方同步狀態：</strong>${expo.officialStatus === 'reachable' ? '✓ 官網連線驗證正常' : '已收錄展覽公告'}</div>
     </div>
@@ -819,10 +1154,11 @@ function openExpoDetail(id) {
 
     <div class="expo-actions" style="margin-top: 16px;">
       <a class="btn-primary-pink" href="${escapeHtml(expo.url)}" target="_blank" rel="noopener noreferrer">前往官方網站 ↗</a>
+      <button type="button" class="btn-soft-pink" id="detail-tts-btn">🔊 語音朗讀</button>
       <button type="button" class="btn-soft-pink" id="detail-save-btn">
-        ${state.savedIds.has(expo.id) ? '♥ 已收藏行程' : '♡ 加入觀展清單'}
+        ${state.savedIds.has(expo.id) ? '♥ 已收藏' : '♡ 加入清單'}
       </button>
-      <button type="button" class="btn-soft-pink" id="detail-ics-btn">📅 加入行事曆</button>
+      <button type="button" class="btn-soft-pink" id="detail-ics-btn">📅 行事曆</button>
     </div>
 
     <div class="detail-section">
@@ -842,11 +1178,11 @@ function openExpoDetail(id) {
     </div>
   `;
 
+  document.getElementById('detail-tts-btn')?.addEventListener('click', () => speakExpo(expo));
   document.getElementById('detail-save-btn')?.addEventListener('click', () => {
     toggleSaveExpo(expo.id);
     openExpoDetail(expo.id);
   });
-
   document.getElementById('detail-ics-btn')?.addEventListener('click', () => {
     downloadFile(`${expo.id}.ics`, buildIcsString([expo]), 'text/calendar;charset=utf-8');
     showToast(`📅 已下載「${expo.title}」行事曆！`);
@@ -873,8 +1209,23 @@ function bindCardActions() {
   document.querySelectorAll('.js-save-btn').forEach((btn) => {
     btn.addEventListener('click', () => toggleSaveExpo(btn.dataset.id));
   });
+  document.querySelectorAll('.js-compare-btn').forEach((btn) => {
+    btn.addEventListener('click', () => toggleCompareExpo(btn.dataset.id));
+  });
   document.querySelectorAll('.js-detail-trigger').forEach((el) => {
     el.addEventListener('click', () => openExpoDetail(el.dataset.id));
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openExpoDetail(el.dataset.id);
+      }
+    });
+  });
+  document.querySelectorAll('.js-tts-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const expo = state.expos.find((e) => e.id === btn.dataset.id);
+      if (expo) speakExpo(expo);
+    });
   });
   document.querySelectorAll('.js-ics-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -931,9 +1282,11 @@ function switchInsightTab(tab) {
   state.insightTab = tab;
   els.tabMapBtn.classList.toggle('active', tab === 'map');
   els.tabChartBtn.classList.toggle('active', tab === 'charts');
+  els.tabCalBtn.classList.toggle('active', tab === 'calendar');
   els.tabHideBtn.classList.toggle('active', tab === 'none');
   els.insightMapView.hidden = tab !== 'map';
   els.insightChartView.hidden = tab !== 'charts';
+  els.insightCalView.hidden = tab !== 'calendar';
 }
 
 function renderSyncSummaryModal() {
@@ -958,9 +1311,86 @@ function bindEvents() {
     btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
   });
 
+  els.darkModeBtn.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-mode');
+    applyMode(current === 'dark' ? 'light' : 'dark');
+  });
+
+  // 無障礙工具列開關與控制
+  const toggleA11yPanel = (force) => {
+    const nextHidden = typeof force === 'boolean' ? !force : !els.a11yPanel.hidden;
+    els.a11yPanel.hidden = nextHidden;
+    els.openA11yBtn.setAttribute('aria-expanded', String(!nextHidden));
+  };
+
+  els.openA11yBtn.addEventListener('click', () => toggleA11yPanel());
+  els.closeA11yBtn.addEventListener('click', () => toggleA11yPanel(false));
+
+  document.querySelectorAll('.a11y-btn[data-font]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.a11y.font = btn.dataset.font;
+      applyA11y();
+    });
+  });
+
+  els.a11yContrastBtn.addEventListener('click', () => {
+    state.a11y.highContrast = !state.a11y.highContrast;
+    applyA11y();
+  });
+  els.a11yMotionBtn.addEventListener('click', () => {
+    state.a11y.reduceMotion = !state.a11y.reduceMotion;
+    applyA11y();
+  });
+  els.a11yGuideBtn.addEventListener('click', () => {
+    state.a11y.readingGuide = !state.a11y.readingGuide;
+    applyA11y();
+  });
+  els.a11yStopTtsBtn.addEventListener('click', () => {
+    stopSpeech();
+    showToast('🔇 已停止語音朗讀');
+  });
+  els.a11yResetBtn.addEventListener('click', () => {
+    state.a11y = { ...defaultA11y };
+    applyA11y();
+    showToast('↺ 已重設無障礙設定');
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (state.a11y.readingGuide && !els.readingGuide.hidden) {
+      els.readingGuide.style.top = `${e.clientY + 12}px`;
+    }
+  });
+
+  // 探索分頁
   els.tabMapBtn.addEventListener('click', () => switchInsightTab('map'));
   els.tabChartBtn.addEventListener('click', () => switchInsightTab('charts'));
+  els.tabCalBtn.addEventListener('click', () => switchInsightTab('calendar'));
   els.tabHideBtn.addEventListener('click', () => switchInsightTab('none'));
+
+  els.calPrevBtn.addEventListener('click', () => {
+    state.calMonth -= 1;
+    if (state.calMonth < 1) {
+      state.calMonth = 12;
+      state.calYear -= 1;
+    }
+    renderCalendar();
+  });
+  els.calNextBtn.addEventListener('click', () => {
+    state.calMonth += 1;
+    if (state.calMonth > 12) {
+      state.calMonth = 1;
+      state.calYear += 1;
+    }
+    renderCalendar();
+  });
+  els.calQuickJump.querySelectorAll('button[data-ym]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const [y, m] = btn.dataset.ym.split('-').map(Number);
+      state.calYear = y;
+      state.calMonth = m;
+      renderCalendar();
+    });
+  });
 
   els.mapClearBtn.addEventListener('click', () => {
     state.selectedCity = 'all';
@@ -972,6 +1402,7 @@ function bindEvents() {
     if (state.spotlightExpo) openExpoDetail(state.spotlightExpo.id);
   });
 
+  // 篩選器
   els.topicChips.addEventListener('click', (event) => {
     const btn = event.target.closest('.filter-chip');
     if (!btn) return;
@@ -1025,7 +1456,7 @@ function bindEvents() {
     renderExpos();
   });
 
-  // 觀展口袋清單抽屜
+  // 口袋清單與比較表
   els.openPlannerBtn.addEventListener('click', () => {
     renderPlanner();
     els.plannerBackdrop.hidden = false;
@@ -1069,12 +1500,50 @@ function bindEvents() {
     showToast('📊 已匯出觀展計畫表 (.csv)！');
   });
 
+  els.printPlannerBtn.addEventListener('click', () => {
+    window.print();
+  });
+
   els.clearPlannerBtn.addEventListener('click', () => {
     state.savedIds.clear();
     localStorage.setItem(STORAGE_SAVED_KEY, '[]');
     renderPlanner();
     renderExpos();
     showToast('已清空口袋清單');
+  });
+
+  els.openCompareBtn.addEventListener('click', openCompareModal);
+  els.closeCompareBtn.addEventListener('click', () => {
+    els.compareModal.hidden = true;
+  });
+  els.compareModal.addEventListener('click', (e) => {
+    if (e.target === els.compareModal) els.compareModal.hidden = true;
+  });
+
+  // 配對精靈
+  els.openQuizBtn.addEventListener('click', () => {
+    renderQuizResults();
+    els.quizModal.hidden = false;
+  });
+  els.closeQuizBtn.addEventListener('click', () => {
+    els.quizModal.hidden = true;
+  });
+  els.quizModal.addEventListener('click', (e) => {
+    if (e.target === els.quizModal) els.quizModal.hidden = true;
+  });
+  els.quizRoleChips.addEventListener('click', (e) => {
+    const btn = e.target.closest('.filter-chip');
+    if (!btn) return;
+    state.quizRole = btn.dataset.role;
+    els.quizRoleChips.querySelectorAll('.filter-chip').forEach((b) => b.classList.toggle('active', b === btn));
+    renderQuizResults();
+  });
+  els.quizScopeChips.addEventListener('click', (e) => {
+    const btn = e.target.closest('.filter-chip');
+    if (!btn) return;
+    state.quizScope = btn.dataset.qscope;
+    els.quizScopeChips.querySelectorAll('.filter-chip').forEach((b) => b.classList.toggle('active', b === btn));
+    renderQuizResults();
   });
 
   // 詳情與自動更新彈窗
@@ -1100,16 +1569,24 @@ function bindEvents() {
   });
 
   document.addEventListener('keydown', (e) => {
+    if (e.altKey && e.key.toLowerCase() === 'a') {
+      e.preventDefault();
+      toggleA11yPanel();
+    }
     if (e.key === 'Escape') {
       els.autoModal.hidden = true;
       els.detailModal.hidden = true;
       els.plannerBackdrop.hidden = true;
+      els.compareModal.hidden = true;
+      els.quizModal.hidden = true;
     }
   });
 }
 
 async function init() {
   applyTheme(localStorage.getItem(STORAGE_THEME_KEY) || 'strawberry');
+  applyMode(localStorage.getItem(STORAGE_MODE_KEY) || 'light');
+  applyA11y();
   bindEvents();
   try {
     const res = await fetch(`./data/expos.json?t=${Date.now()}`);
@@ -1127,7 +1604,9 @@ async function init() {
     updateSpotlight();
     renderMapAndHotspots();
     renderCharts();
+    renderCalendar();
     renderPlanner();
+    updateCompareDock();
     renderAll();
   } catch (err) {
     els.expoContainer.innerHTML = `
