@@ -189,12 +189,16 @@
         </div>
       </div>
 
-      <!-- 1. 互動世界地圖 + 台灣熱點 -->
+      <!-- 1. 互動世界地圖 + 台灣特寫 -->
       <div class="insight-body" id="insight-map-view">
         <div class="map-layout">
           <div class="map-stage" id="map-stage">
             <div class="map-toolbar">
-              <span class="map-hint">💡 滑鼠移到定位點可預覽展會，點擊即可篩選該城市</span>
+              <div class="map-legend">
+                <span class="legend-chip"><i class="dot-domestic"></i> 國內展區</span>
+                <span class="legend-chip"><i class="dot-intl"></i> 國外展區</span>
+                <span class="map-hint">💡 點擊愛心座標即可篩選城市</span>
+              </div>
               <button type="button" class="btn-soft-pink btn-xs" id="map-clear-btn" hidden>
                 ✕ 清除地區鎖定
               </button>
@@ -204,9 +208,16 @@
           </div>
 
           <div class="taiwan-inset-card">
+            <div class="taiwan-mini-box">
+              <div class="inset-title-row">
+                <h3>🇹🇼 台灣展館特寫地圖</h3>
+                <span class="cute-pill-soft-xs">點擊北／高</span>
+              </div>
+              <div id="taiwan-inset-wrap" class="taiwan-inset-wrap"></div>
+            </div>
             <div class="inset-title-row">
-              <h3>🇹🇼 台灣與國際熱點快選</h3>
-              <span class="cute-pill-soft-xs">點擊即篩選</span>
+              <h3>📍 全球展覽城市快選</h3>
+              <span class="cute-pill-soft-xs">共 13 座城市</span>
             </div>
             <div class="hotspot-list" id="hotspot-list"></div>
           </div>
