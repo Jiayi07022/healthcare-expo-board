@@ -1,0 +1,20 @@
+{
+  "name": "healthcare-expo-board",
+  "version": "1.0.0",
+  "description": "國內外輔具、長照、遠距醫療、智慧醫療展覽公告網站（自動更新）",
+  "type": "module",
+  "scripts": {
+    "update-expos": "node scripts/update-expos.mjs",
+    "serve": "npx --yes serve ."
+  },
+  "keywords": [
+    "healthcare",
+    "assistive-technology",
+    "long-term-care",
+    "telemedicine",
+    "smart-healthcare",
+    "exhibition",
+    "github-pages"
+  ],
+  "license": "MIT"
+}

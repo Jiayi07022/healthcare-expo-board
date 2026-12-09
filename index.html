@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>粉紅醫護展覽小站｜國內外輔具・長照・遠距醫療・智慧醫療展覽公告</title>
+  <meta
+    name="description"
+    content="專注於國內外輔具、長照、遠距醫療與智慧醫療展覽公告的自動更新資訊平台，支援多維度篩選與行事曆匯出。"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Quicksand:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23ff8fab'/%3E%3Cpath d='M32 49s-15-9.2-15-20a8.5 8.5 0 0 1 15-5.3A8.5 8.5 0 0 1 47 29c0 10.8-15 20-15 20z' fill='%23fff5f8'/%3E%3Cpath d='M32 27v10M27 32h10' stroke='%23fb6f92' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <!-- 可愛粉紅背景裝飾泡泡 -->
+  <div class="bg-decorations" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- 頂部公告列 -->
+  <div class="top-ribbon">
+    <div class="container top-ribbon-inner">
+      <span class="ribbon-badge">
+        <span class="pulse-dot"></span>
+        <span>僅收錄國內外展覽公告・每日自動更新</span>
+      </span>
+      <div class="ribbon-meta">
+        <span id="last-updated-text">同步時間載入中…</span>
+        <button type="button" class="ribbon-link-btn" id="open-auto-modal-btn">
+          ✨ 自動更新原理
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主視覺 Header -->
+  <header class="hero-header">
+    <div class="container">
+      <div class="hero-card">
+        <div class="hero-content">
+          <div class="hero-pill-row">
+            <span class="cute-pill">🎀 醫護健康展覽情報站</span>
+            <span class="cute-pill cute-pill-soft">🌐 國內外展期即時追蹤</span>
+          </div>
+          <h1 class="hero-title">
+            粉紅醫護展覽公告板
+            <span class="hero-sparkle" aria-hidden="true">✿</span>
+          </h1>
+          <p class="hero-subtitle">
+            專為<strong>輔具</strong>、<strong>長照</strong>、<strong>遠距醫療</strong>與<strong>智慧醫療</strong>領域打造的展覽公告平台，每日透過自動化排程追蹤國內外最新展期與場館資訊，免手動維護！
+          </p>
+
+          <!-- 統計數字小卡片 -->
+          <div class="stats-grid" id="stats-grid">
+            <div class="stat-box">
+              <span class="stat-emoji">🎪</span>
+              <div>
+                <div class="stat-value" id="stat-total">--</div>
+                <div class="stat-label">收錄展覽總數</div>
+              </div>
+            </div>
+            <div class="stat-box">
+              <span class="stat-emoji">✨</span>
+              <div>
+                <div class="stat-value" id="stat-upcoming">--</div>
+                <div class="stat-label">即將／展期中</div>
+              </div>
+            </div>
+            <div class="stat-box">
+              <span class="stat-emoji">🇹🇼</span>
+              <div>
+                <div class="stat-value" id="stat-domestic">--</div>
+                <div class="stat-label">國內展覽</div>
+              </div>
+            </div>
+            <div class="stat-box">
+              <span class="stat-emoji">🌍</span>
+              <div>
+                <div class="stat-value" id="stat-international">--</div>
+                <div class="stat-label">國外展覽</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 可愛主視覺插畫卡片 -->
+        <div class="hero-visual" aria-hidden="true">
+          <div class="mascot-card">
+            <svg viewBox="0 0 220 200" class="mascot-svg">
+              <defs>
+                <linearGradient id="pinkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffb3c6" />
+                  <stop offset="100%" stop-color="#fb6f92" />
+                </linearGradient>
+                <linearGradient id="creamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff" />
+                  <stop offset="100%" stop-color="#fff0f5" />
+                </linearGradient>
+              </defs>
+              <!-- 雲朵底座 -->
+              <circle cx="70" cy="128" r="34" fill="#ffe5ec" />
+              <circle cx="110" cy="118" r="42" fill="#ffe5ec" />
+              <circle cx="150" cy="128" r="32" fill="#ffe5ec" />
+              <rect x="52" y="122" width="116" height="40" rx="20" fill="#ffe5ec" />
+              <!-- 粉紅愛心展館/日曆 -->
+              <rect x="58" y="42" width="104" height="92" rx="24" fill="url(#creamGrad)" stroke="#ff8fab" stroke-width="4" />
+              <rect x="58" y="42" width="104" height="28" rx="14" fill="url(#pinkGrad)" />
+              <circle cx="84" cy="40" r="6" fill="#ffccd5" stroke="#fb6f92" stroke-width="2.5" />
+              <circle cx="136" cy="40" r="6" fill="#ffccd5" stroke="#fb6f92" stroke-width="2.5" />
+              <!-- 可愛表情與十字愛心 -->
+              <path d="M110 116s-20-12-20-26a11 11 0 0 1 20-6.8A11 11 0 0 1 130 90c0 14-20 26-20 26z" fill="url(#pinkGrad)" />
+              <path d="M110 88v14M103 95h14" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
+              <!-- 小星星點綴 -->
+              <path d="M36 56l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ff8fab" />
+              <path d="M184 68l2.5 5.5 5.5 2.5-5.5 2.5-2.5 5.5-2.5-5.5-5.5-2.5 5.5-2.5z" fill="#fb6f92" />
+              <circle cx="176" cy="120" r="4" fill="#ffc2d1" />
+              <circle cx="42" cy="106" r="5" fill="#ffc2d1" />
+            </svg>
+            <div class="mascot-caption">Auto-Sync Expo Calendar</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- 篩選控制面板 -->
+    <section class="filter-panel" aria-label="展覽篩選工具">
+      <div class="filter-header">
+        <div class="filter-title-wrap">
+          <h2 class="section-title">🔍 展覽篩選與搜尋</h2>
+          <span class="result-counter" id="result-counter">顯示全部展覽</span>
+        </div>
+        <div class="filter-header-actions">
+          <div class="view-toggle" role="group" aria-label="檢視模式切換">
+            <button type="button" class="view-btn active" data-view="grid" id="view-grid-btn">
+              <span>🩷 卡片牆</span>
+            </button>
+            <button type="button" class="view-btn" data-view="timeline" id="view-timeline-btn">
+              <span>📅 時程表</span>
+            </button>
+          </div>
+          <button type="button" class="reset-btn" id="reset-filters-btn">
+            ↺ 重設篩選
+          </button>
+        </div>
+      </div>
+
+      <!-- 主題多選膠囊 -->
+      <div class="filter-group">
+        <span class="filter-label">展覽主題（可複選）：</span>
+        <div class="chip-row" id="topic-chips">
+          <button type="button" class="filter-chip active" data-topic="all">✨ 全部主題</button>
+          <button type="button" class="filter-chip" data-topic="輔具">🦽 輔具</button>
+          <button type="button" class="filter-chip" data-topic="長照">🏡 長照</button>
+          <button type="button" class="filter-chip" data-topic="遠距醫療">📡 遠距醫療</button>
+          <button type="button" class="filter-chip" data-topic="智慧醫療">🤖 智慧醫療</button>
+        </div>
+      </div>
+
+      <!-- 地區、狀態與搜尋控制列 -->
+      <div class="filter-controls-grid">
+        <div class="control-item">
+          <label for="search-input" class="control-label">關鍵字搜尋</label>
+          <div class="search-input-wrap">
+            <span class="search-icon" aria-hidden="true">🔎</span>
+            <input
+              type="search"
+              id="search-input"
+              class="cute-input"
+              placeholder="搜尋展名、城市、場館或關鍵字…"
+            />
+          </div>
+        </div>
+
+        <div class="control-item">
+          <label for="scope-select" class="control-label">國內 / 國外</label>
+          <select id="scope-select" class="cute-select">
+            <option value="all">🌐 全部地區（國內＋國外）</option>
+            <option value="domestic">🇹🇼 僅看國內展覽（台灣）</option>
+            <option value="international">🌍 僅看國外展覽（國際）</option>
+          </select>
+        </div>
+
+        <div class="control-item">
+          <label for="status-select" class="control-label">展期狀態</label>
+          <select id="status-select" class="cute-select">
+            <option value="all">📋 全部展期狀態</option>
+            <option value="active">✨ 即將登場＋展期中</option>
+            <option value="upcoming">⏳ 即將登場</option>
+            <option value="ongoing">🎪 展期進行中</option>
+            <option value="ended">📅 已結束（歷屆參考）</option>
+          </select>
+        </div>
+
+        <div class="control-item">
+          <label for="year-select" class="control-label">展覽年份</label>
+          <select id="year-select" class="cute-select">
+            <option value="all">🗓️ 全部年份</option>
+          </select>
+        </div>
+
+        <div class="control-item">
+          <label for="month-select" class="control-label">展覽月份</label>
+          <select id="month-select" class="cute-select">
+            <option value="all">🌸 全部月份</option>
+            <option value="1">1 月</option>
+            <option value="2">2 月</option>
+            <option value="3">3 月</option>
+            <option value="4">4 月</option>
+            <option value="5">5 月</option>
+            <option value="6">6 月</option>
+            <option value="7">7 月</option>
+            <option value="8">8 月</option>
+            <option value="9">9 月</option>
+            <option value="10">10 月</option>
+            <option value="11">11 月</option>
+            <option value="12">12 月</option>
+          </select>
+        </div>
+
+        <div class="control-item">
+          <label for="sort-select" class="control-label">排序方式</label>
+          <select id="sort-select" class="cute-select">
+            <option value="upcoming-first">✨ 即將登場優先（近→遠）</option>
+            <option value="date-asc">📅 日期由近到遠</option>
+            <option value="date-desc">🕒 日期由遠到近</option>
+            <option value="domestic-first">🇹🇼 國內展覽優先</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- 展覽內容區 -->
+    <section aria-label="展覽公告清單">
+      <div id="expo-container" class="expo-grid">
+        <div class="loading-state">
+          <div class="cute-spinner"></div>
+          <p>正在為您載入最新展覽公告…</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 自動偵測到的最新展會公告快訊（僅限展覽公告） -->
+    <section class="feed-section" id="auto-feed-section" hidden>
+      <div class="feed-header">
+        <div>
+          <h2 class="section-title">📡 自動爬蟲偵測：最新展覽公告快訊</h2>
+          <p class="feed-desc">
+            系統每日自動掃描公開展覽資訊來源，僅保留包含「展覽／博覽會／Expo」之正式展會公告並依四大領域自動貼標。
+          </p>
+        </div>
+        <span class="cute-badge-outline" id="feed-count-badge">0 則公告</span>
+      </div>
+      <div class="feed-list" id="auto-feed-list"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-title">🎀 粉紅醫護展覽公告板｜期末作業專案</p>
+        <p class="footer-note">
+          僅收錄國內外「輔具・長照・遠距醫療・智慧醫療」展覽資訊・透過 GitHub Actions 每日自動更新資料並部署於 GitHub Pages
+        </p>
+      </div>
+      <div class="footer-links">
+        <button type="button" class="footer-btn" id="footer-auto-btn">⚙️ 自動更新紀錄</button>
+        <a href="https://github.com" target="_blank" rel="noopener noreferrer" id="repo-link" class="footer-btn">
+          💖 GitHub 專案
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 自動更新原理與紀錄彈窗 -->
+  <div class="modal-backdrop" id="auto-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h3 id="modal-title">✨ 免手動！展覽資料自動更新機制</h3>
+        <button type="button" class="modal-close" id="close-auto-modal-btn" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="flow-steps">
+          <div class="flow-step">
+            <span class="step-num">1</span>
+            <div>
+              <strong>GitHub Actions 每日自動排程</strong>
+              <p>每天台灣時間 08:00 自動啟動雲端排程（<code>.github/workflows/update-expos.yml</code>），完全不需人工開啟電腦更新。</p>
+            </div>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">2</span>
+            <div>
+              <strong>多來源官網同步 &amp; 展覽公告過濾</strong>
+              <p>自動向國內外重點展覽官網發送檢查請求（解析 JSON-LD 展期、Meta 標題與狀態碼），並從公開 RSS 嚴格過濾「僅限展覽公告」的新展會資訊，自動分類至輔具、長照、遠距醫療、智慧醫療。</p>
+            </div>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">3</span>
+            <div>
+              <strong>自動寫回 JSON 並即時發布</strong>
+              <p>更新後的資料寫入 <code>data/expos.json</code> 並自動 Commit 推送，前端網頁每次載入皆自動抓取最新資料與計算展期倒數天數。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sync-log-box">
+          <h4>📋 最近一次自動同步摘要</h4>
+          <ul id="sync-summary-list" class="sync-summary-list">
+            <li>讀取中…</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 複製成功提示 Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./scripts/app.js"></script>
+</body>
+</html>

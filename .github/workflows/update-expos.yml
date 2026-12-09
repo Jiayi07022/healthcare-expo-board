@@ -1,0 +1,37 @@
+name: Auto Update Exhibitions
+
+on:
+  schedule:
+    # 每天台灣時間 08:00 (UTC 00:00) 自動執行更新
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run exhibition auto-updater
+        run: node scripts/update-expos.mjs
+
+      - name: Commit and push updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/expos.json
+          if git diff --cached --quiet; then
+            echo "No exhibition changes detected."
+          else
+            git commit -m "chore: auto-update healthcare exhibitions data"
+            git push
+          fi
