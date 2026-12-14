@@ -699,6 +699,27 @@ body {
   color: var(--text-muted);
 }
 
+.map-zoom-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.js-map-zoom.active {
+  background: linear-gradient(135deg, var(--pink-400), var(--pink-500));
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.map-country {
+  transition: fill 0.2s ease, opacity 0.2s ease;
+}
+
+.map-country:hover {
+  opacity: 0.85;
+}
+
 .btn-xs {
   padding: 4px 10px !important;
   font-size: 0.76rem !important;
@@ -724,6 +745,7 @@ body {
 
 .taiwan-inset-wrap svg {
   width: 100%;
+  max-height: 225px;
   height: auto;
   display: block;
   border-radius: 12px;

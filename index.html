@@ -15,7 +15,7 @@
     rel="stylesheet"
   />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23ff8fab'/%3E%3Cpath d='M32 49s-15-9.2-15-20a8.5 8.5 0 0 1 15-5.3A8.5 8.5 0 0 1 47 29c0 10.8-15 20-15 20z' fill='%23fff5f8'/%3E%3Cpath d='M32 27v10M27 32h10' stroke='%23fb6f92' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./styles/main.css" />
+  <link rel="stylesheet" href="./styles/main.css?v=20261209-4" />
 </head>
 <body>
   <!-- 無障礙跳至主內容連結 -->
@@ -197,11 +197,14 @@
               <div class="map-legend">
                 <span class="legend-chip"><i class="dot-domestic"></i> 國內展區</span>
                 <span class="legend-chip"><i class="dot-intl"></i> 國外展區</span>
-                <span class="map-hint">💡 點擊愛心座標即可篩選城市</span>
               </div>
-              <button type="button" class="btn-soft-pink btn-xs" id="map-clear-btn" hidden>
-                ✕ 清除地區鎖定
-              </button>
+              <div class="map-zoom-group" role="group" aria-label="地圖區域縮放">
+                <button type="button" class="btn-soft-pink btn-xs active js-map-zoom" data-region="world">🌍 全球</button>
+                <button type="button" class="btn-soft-pink btn-xs js-map-zoom" data-region="asia">🌏 亞太</button>
+                <button type="button" class="btn-soft-pink btn-xs js-map-zoom" data-region="europe">🇪🇺 歐洲</button>
+                <button type="button" class="btn-soft-pink btn-xs js-map-zoom" data-region="americas">🌎 美洲</button>
+                <button type="button" class="btn-soft-pink btn-xs" id="map-clear-btn" hidden>✕ 清除鎖定</button>
+              </div>
             </div>
             <div class="world-map-wrap" id="world-map-wrap"></div>
             <div class="map-tooltip" id="map-tooltip" hidden></div>
@@ -555,6 +558,6 @@
   <!-- 複製成功提示 Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./scripts/app.js"></script>
+  <script type="module" src="./scripts/app.js?v=20261209-4"></script>
 </body>
 </html>

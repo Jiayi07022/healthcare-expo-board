@@ -53,13 +53,24 @@ const defaultA11y = {
   readingGuide: false
 };
 
+const HOST_COUNTRY_IDS = new Set(['158', '392', '156', '764', '784', '276', '826', '840']);
+
+const REGION_VIEWBOXES = {
+  world: '0 0 960 440',
+  asia: '545 100 355 215',
+  europe: '410 55 155 105',
+  americas: '55 55 280 220'
+};
+
 const state = {
   expos: [],
+  mapPaths: null,
   autoAnnouncements: [],
   syncSummary: null,
   lastAutoUpdated: null,
   selectedTopics: new Set(),
   selectedCity: 'all',
+  mapRegion: 'world',
   scope: 'all',
   status: 'all',
   year: 'all',
@@ -339,8 +350,9 @@ function updateSpotlight() {
 }
 
 function projectCoord(lat, lng, dx = 0, dy = 0) {
-  const x = ((lng + 180) / 360) * 920 + dx;
-  const y = ((90 - lat) / 180) * 440 + dy;
+  const x = ((lng + 180) / 360) * 960 + dx;
+  const clampedLat = Math.max(-56, Math.min(84, lat));
+  const y = ((84 - clampedLat) / 140) * 440 + dy;
   return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
 }
 
@@ -349,8 +361,10 @@ function renderTaiwanInset(byCity) {
   const isDark = document.documentElement.getAttribute('data-mode') === 'dark';
   const seaTop = isDark ? '#20131b' : '#fff5f8';
   const seaBot = isDark ? '#2c1925' : '#ffe8f0';
-  const islandFill = isDark ? '#5a3148' : '#ffb8cc';
-  const islandStroke = isDark ? '#ff9ebb' : '#fb6f92';
+  const countyFill = isDark ? '#422335' : '#ffdce7';
+  const countyHostFill = isDark ? '#7b3e5e' : '#ff9ebb';
+  const countyStroke = isDark ? '#24141e' : '#ffffff';
+  const borderPink = isDark ? '#ff9ebb' : '#fb6f92';
   const textFill = isDark ? '#fceaf1' : '#4a2535';
 
   const taipeiCount = (byCity.get('台北') || []).length;
@@ -358,52 +372,48 @@ function renderTaiwanInset(byCity) {
   const tpActive = state.selectedCity === '台北';
   const khActive = state.selectedCity === '高雄';
 
+  const counties = state.mapPaths?.twCounties || [];
+  const countiesSvg = counties
+    .map((c) => {
+      const isHost = c.name === '台北市' || c.name === '高雄市';
+      const fill = isHost ? countyHostFill : countyFill;
+      return `<path d="${c.d}" fill="${fill}" stroke="${countyStroke}" stroke-width="0.9"><title>${escapeHtml(c.name)}</title></path>`;
+    })
+    .join('');
+
   els.taiwanInsetWrap.innerHTML = `
-    <svg viewBox="0 0 260 155" role="img" aria-label="台灣台北與高雄展覽位置特寫地圖">
+    <svg viewBox="0 0 280 280" role="img" aria-label="台灣縣市與台北高雄展覽位置特寫地圖">
       <defs>
         <linearGradient id="twSea" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="${seaTop}" />
           <stop offset="100%" stop-color="${seaBot}" />
         </linearGradient>
-        <filter id="twShadow" x="-15%" y="-15%" width="130%" height="130%">
-          <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#fb6f92" flood-opacity="0.25" />
+        <filter id="twShadow" x="-10%" y="-10%" width="120%" height="120%">
+          <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#fb6f92" flood-opacity="0.22" />
         </filter>
       </defs>
-      <rect width="260" height="155" rx="12" fill="url(#twSea)" />
-      <!-- 海洋點綴 -->
-      <path d="M22 36 Q32 32 42 36 T62 36" fill="none" stroke="${islandStroke}" stroke-opacity="0.28" stroke-width="1.5" stroke-linecap="round"/>
-      <path d="M190 120 Q200 116 210 120 T230 120" fill="none" stroke="${islandStroke}" stroke-opacity="0.28" stroke-width="1.5" stroke-linecap="round"/>
-
-      <!-- 台灣本島可愛向量輪廓 -->
-      <path
-        d="M148 20 C158 22, 166 29, 163 40 C160 54, 155 72, 148 92 C143 108, 137 124, 128 139 C123 144, 118 139, 115 130 C106 115, 98 98, 97 79 C96 62, 108 42, 124 29 C133 22, 141 19, 148 20 Z"
-        fill="${islandFill}"
-        stroke="${islandStroke}"
-        stroke-width="2.2"
-        filter="url(#twShadow)"
-      />
-      <!-- 澎湖小點 -->
-      <circle cx="80" cy="86" r="3" fill="${islandFill}" stroke="${islandStroke}" stroke-width="1.2" />
+      <rect width="280" height="280" rx="14" fill="url(#twSea)" />
+      <g filter="url(#twShadow)">${countiesSvg}</g>
 
       <!-- 高鐵連線 -->
-      <path d="M142 36 Q116 74 114 115" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 3" opacity="0.85" />
+      <path d="M214.5 36.7 Q148 118 105.3 210.8" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 3" opacity="0.9" />
 
-      <!-- 台北座標 -->
+      <!-- 台北座標 (25.03, 121.56) -->
       <g class="map-pin ${tpActive ? 'active' : ''}" data-city="台北" tabindex="0" role="button" aria-label="台北 共 ${taipeiCount} 場展覽">
-        <circle cx="142" cy="36" r="13" fill="#fb6f92" opacity="0.25" class="map-pulse-ring"></circle>
-        <circle cx="142" cy="36" r="9" fill="${tpActive ? '#d6336c' : '#fb6f92'}" stroke="#ffffff" stroke-width="2.2"></circle>
-        <text x="142" y="39.5" text-anchor="middle" font-size="9" font-weight="900" fill="#ffffff">${taipeiCount}</text>
-        <rect x="155" y="25" width="90" height="22" rx="11" fill="${isDark ? '#2a1925' : '#ffffff'}" stroke="${islandStroke}" stroke-width="1.2"/>
-        <text x="200" y="39.5" text-anchor="middle" font-size="10.5" font-weight="800" fill="${textFill}">台北南港 (${taipeiCount})</text>
+        <circle cx="214.5" cy="36.7" r="16" fill="#fb6f92" opacity="0.28" class="map-pulse-ring"></circle>
+        <circle cx="214.5" cy="36.7" r="10.5" fill="${tpActive ? '#d6336c' : '#fb6f92'}" stroke="#ffffff" stroke-width="2.4"></circle>
+        <text x="214.5" y="40.5" text-anchor="middle" font-size="10.5" font-weight="900" fill="#ffffff">${taipeiCount}</text>
+        <rect x="148" y="54" width="118" height="24" rx="12" fill="${isDark ? '#2a1925' : '#ffffff'}" stroke="${borderPink}" stroke-width="1.4"/>
+        <text x="207" y="70" text-anchor="middle" font-size="11.5" font-weight="800" fill="${textFill}">台北南港 (${taipeiCount}場)</text>
       </g>
 
-      <!-- 高雄座標 -->
+      <!-- 高雄座標 (22.62, 120.30) -->
       <g class="map-pin ${khActive ? 'active' : ''}" data-city="高雄" tabindex="0" role="button" aria-label="高雄 共 ${kaohsiungCount} 場展覽">
-        <circle cx="114" cy="115" r="12" fill="#fb6f92" opacity="0.25" class="map-pulse-ring"></circle>
-        <circle cx="114" cy="115" r="8.5" fill="${khActive ? '#d6336c' : '#fb6f92'}" stroke="#ffffff" stroke-width="2.2"></circle>
-        <text x="114" y="118.5" text-anchor="middle" font-size="9" font-weight="900" fill="#ffffff">${kaohsiungCount}</text>
-        <rect x="12" y="104" width="90" height="22" rx="11" fill="${isDark ? '#2a1925' : '#ffffff'}" stroke="${islandStroke}" stroke-width="1.2"/>
-        <text x="57" y="118.5" text-anchor="middle" font-size="10.5" font-weight="800" fill="${textFill}">高雄展覽館 (${kaohsiungCount})</text>
+        <circle cx="105.3" cy="210.8" r="15" fill="#fb6f92" opacity="0.28" class="map-pulse-ring"></circle>
+        <circle cx="105.3" cy="210.8" r="10" fill="${khActive ? '#d6336c' : '#fb6f92'}" stroke="#ffffff" stroke-width="2.4"></circle>
+        <text x="105.3" y="214.5" text-anchor="middle" font-size="10" font-weight="900" fill="#ffffff">${kaohsiungCount}</text>
+        <rect x="14" y="232" width="118" height="24" rx="12" fill="${isDark ? '#2a1925' : '#ffffff'}" stroke="${borderPink}" stroke-width="1.4"/>
+        <text x="73" y="248" text-anchor="middle" font-size="11.5" font-weight="800" fill="${textFill}">高雄展覽館 (${kaohsiungCount}場)</text>
       </g>
     </svg>
   `;
@@ -429,14 +439,15 @@ function renderTaiwanInset(byCity) {
 function renderWorldMap() {
   if (!els.worldMapWrap) return;
   const isDark = document.documentElement.getAttribute('data-mode') === 'dark';
-  const landFill = isDark ? '#4a293c' : '#ffd2e0';
-  const landHighlight = isDark ? '#693753' : '#ffb8ce';
-  const landStroke = isDark ? '#9a587c' : '#ff9ebb';
-  const oceanTop = isDark ? '#1a0f16' : '#fff7fa';
-  const oceanBottom = isDark ? '#271521' : '#ffeaf2';
-  const gridColor = isDark ? '#3a2030' : '#ffdbe8';
-  const labelColor = isDark ? '#f8dce7' : '#633849';
-  const pillBg = isDark ? 'rgba(34, 18, 28, 0.86)' : 'rgba(255, 255, 255, 0.9)';
+  const landBase = isDark ? '#3a2030' : '#ffe3ec';
+  const landHost = isDark ? '#6c3855' : '#ffb3c8';
+  const landTaiwan = '#fb6f92';
+  const landStroke = isDark ? '#24141e' : '#ffffff';
+  const oceanTop = isDark ? '#180d14' : '#fff8fb';
+  const oceanBottom = isDark ? '#261420' : '#ffecf3';
+  const gridColor = isDark ? '#321c2a' : '#ffd8e6';
+  const labelColor = isDark ? '#fceaf1' : '#572d3f';
+  const pillBg = isDark ? 'rgba(28, 15, 23, 0.88)' : 'rgba(255, 255, 255, 0.92)';
 
   const byCity = new Map();
   for (const expo of state.expos) {
@@ -445,109 +456,81 @@ function renderWorldMap() {
     byCity.get(expo.city).push(expo);
   }
 
-  // 對齊 equirectangular 投影 (920x440) 的柔和曲線洲際與島嶼輪廓
-  const continentPaths = `
-    <g filter="url(#landShadow)">
-      <!-- 格陵蘭 -->
-      <path d="M332 22 C352 14, 386 18, 396 36 C400 50, 382 68, 360 72 C344 72, 326 48, 332 22 Z" fill="${landFill}" stroke="${landStroke}" stroke-width="1.4"/>
-      <!-- 北美洲 (含阿拉斯加、美西加州、五大湖區、佛羅里達、墨西哥) -->
-      <path d="M58 64 C82 52, 128 46, 178 48 C215 49, 252 40, 294 52 C314 60, 318 78, 296 92 C276 104, 276 118, 266 132 C258 142, 256 154, 248 156 C242 152, 244 140, 232 142 C222 144, 214 156, 208 164 C196 172, 198 184, 212 192 C202 195, 188 186, 178 170 C166 154, 152 146, 146 130 C140 112, 134 94, 114 86 C94 82, 66 86, 56 76 C52 70, 54 66, 58 64 Z" fill="${landFill}" stroke="${landStroke}" stroke-width="1.5"/>
-      <!-- 加勒比海群島 -->
-      <path d="M254 168 Q270 166 282 174 Q268 176 254 168 Z" fill="${landFill}" stroke="${landStroke}" stroke-width="1"/>
-      <!-- 南美洲 -->
-      <path d="M258 192 C280 188, 314 202, 344 226 C358 240, 354 264, 332 288 C314 310, 304 342, 294 374 C284 376, 276 352, 274 324 C272 296, 256 268, 248 238 C244 218, 246 196, 258 192 Z" fill="${landFill}" stroke="${landStroke}" stroke-width="1.5"/>
-      <!-- 歐洲大陸 + 北歐 + 伊比利 + 義大利 -->
-      <path d="M432 108 C436 92, 444 84, 464 80 C478 74, 474 52, 492 42 C512 34, 536 44, 542 64 C544 82, 548 106, 534 122 C518 132, 504 128, 498 140 C492 134, 488 120, 478 118 C464 118, 456 126, 442 128 C432 126, 428 118, 432 108 Z" fill="${landFill}" stroke="${landStroke}" stroke-width="1.5"/>
-      <!-- 英國與愛爾蘭 -->
-      <path d="M448 80 C456 76, 464 82, 463 94 C461 100, 452 102, 448 96 Z" fill="${landHighlight}" stroke="${landStroke}" stroke-width="1.3"/>
-      <path d="M438 86 C442 84, 445 88, 444 94 C441 96, 437 92, 438 86 Z" fill="${landFill}" stroke="${landStroke}" stroke-width="1.1"/>
-      <!-- 非洲 + 馬達加斯加 -->
-      <path d="M432 142 C456 132, 496 134, 532 144 C554 152, 566 176, 588 188 C584 206, 566 226, 558 256 C550 282, 534 310, 514 316 C498 312, 488 282, 482 254 C476 230, 456 218, 432 204 C416 190, 416 154, 432 142 Z" fill="${landFill}" stroke="${landStroke}" stroke-width="1.5"/>
-      <path d="M570 264 C578 260, 582 274, 576 290 C568 292, 564 276, 570 264 Z" fill="${landFill}" stroke="${landStroke}" stroke-width="1.2"/>
-      <!-- 亞洲 + 中東阿拉伯半島 + 印度 + 中南半島 + 東亞 -->
-      <path d="M542 62 C594 46, 678 44, 764 56 C824 66, 868 74, 858 94 C838 108, 804 106, 796 124 C792 138, 782 152, 768 164 C752 174, 742 184, 734 198 C724 206, 712 198, 704 186 C694 176, 676 192, 666 208 C656 202, 646 180, 634 166 C620 162, 610 176, 594 182 C580 182, 566 164, 554 148 C544 134, 536 96, 542 62 Z" fill="${landFill}" stroke="${landStroke}" stroke-width="1.5"/>
-      <!-- 台灣島亮點 -->
-      <path d="M768 156 C772 156, 774 162, 771 168 C767 168, 765 161, 768 156 Z" fill="#fb6f92" stroke="#ffffff" stroke-width="1.2"/>
-      <!-- 日本列島 -->
-      <path d="M806 112 C816 106, 824 114, 822 126 C820 138, 808 148, 798 150 C796 142, 804 132, 806 112 Z" fill="${landHighlight}" stroke="${landStroke}" stroke-width="1.3"/>
-      <!-- 東南亞群島 -->
-      <path d="M716 218 Q742 222 764 230 Q742 238 716 228 Z" fill="${landFill}" stroke="${landStroke}" stroke-width="1.1"/>
-      <path d="M768 186 C776 184, 782 196, 776 208 C768 206, 766 194, 768 186 Z" fill="${landFill}" stroke="${landStroke}" stroke-width="1.1"/>
-      <!-- 澳洲與紐西蘭 -->
-      <path d="M746 254 C774 242, 818 244, 842 268 C852 284, 840 314, 814 320 C792 322, 774 308, 746 306 C734 294, 734 266, 746 254 Z" fill="${landFill}" stroke="${landStroke}" stroke-width="1.5"/>
-      <path d="M866 318 C876 314, 882 328, 872 342 C862 342, 860 328, 866 318 Z" fill="${landFill}" stroke="${landStroke}" stroke-width="1.2"/>
-    </g>
-  `;
+  const countries = state.mapPaths?.worldCountries || [];
+  const countriesSvg = countries
+    .map((c) => {
+      const isTw = c.id === '158';
+      const isHost = HOST_COUNTRY_IDS.has(c.id);
+      const fill = isTw ? landTaiwan : isHost ? landHost : landBase;
+      return `<path class="map-country" d="${c.d}" fill="${fill}" stroke="${landStroke}" stroke-width="${state.mapRegion === 'world' ? 0.65 : 0.4}"><title>${escapeHtml(c.name)}</title></path>`;
+    })
+    .join('');
+
+  const pinScale = state.mapRegion === 'world' ? 1 : state.mapRegion === 'europe' ? 0.42 : 0.68;
 
   const pinsHtml = [...byCity.entries()]
     .map(([city, list]) => {
       const cfg = CITY_COORDS[city];
-      const { x, y } = projectCoord(cfg.lat, cfg.lng, cfg.dx || 0, cfg.dy || 0);
+      const offsetMul = state.mapRegion === 'world' ? 1 : 0.45;
+      const { x, y } = projectCoord(cfg.lat, cfg.lng, (cfg.dx || 0) * offsetMul, (cfg.dy || 0) * offsetMul);
       const isDomestic = list[0].scope === 'domestic';
       const isActive = state.selectedCity === city;
       const fill = isActive ? '#d6336c' : isDomestic ? '#fb6f92' : '#8b5cf6';
 
+      const rMain = (isActive ? 10 : 8) * pinScale;
+      const rRing = 14 * pinScale;
+      const fSize = 9 * pinScale;
+      const lSize = 10.5 * pinScale;
+
       let lx = x;
-      let ly = y - 14;
+      let ly = y - 13 * pinScale;
       let anchor = 'middle';
       if (cfg.lpos === 'bottom') {
-        ly = y + 20;
+        ly = y + 19 * pinScale;
       } else if (cfg.lpos === 'left') {
-        lx = x - 13;
-        ly = y + 3.5;
+        lx = x - 12 * pinScale;
+        ly = y + 3.5 * pinScale;
         anchor = 'end';
       } else if (cfg.lpos === 'right') {
-        lx = x + 13;
-        ly = y + 3.5;
+        lx = x + 12 * pinScale;
+        ly = y + 3.5 * pinScale;
         anchor = 'start';
       }
 
       return `
         <g class="map-pin ${isActive ? 'active' : ''}" data-city="${escapeHtml(city)}" tabindex="0" role="button" aria-label="${escapeHtml(city)} 共 ${list.length} 場展覽">
-          <circle cx="${x}" cy="${y}" r="14" fill="${fill}" opacity="0.26" class="map-pulse-ring"></circle>
-          <circle cx="${x}" cy="${y}" r="${isActive ? 10 : 8}" fill="${fill}" stroke="#ffffff" stroke-width="2.4"></circle>
-          <text x="${x}" y="${y + 3.2}" text-anchor="middle" font-size="9" font-weight="900" fill="#ffffff">${list.length}</text>
-          <text x="${lx}" y="${ly}" text-anchor="${anchor}" font-size="10.5" fill="${labelColor}" stroke="${pillBg}" stroke-width="3.2" paint-order="stroke" class="map-pin-label">${escapeHtml(cfg.short || city)}</text>
+          <circle cx="${x}" cy="${y}" r="${rRing.toFixed(1)}" fill="${fill}" opacity="0.28" class="map-pulse-ring"></circle>
+          <circle cx="${x}" cy="${y}" r="${rMain.toFixed(1)}" fill="${fill}" stroke="#ffffff" stroke-width="${(2.2 * pinScale).toFixed(1)}"></circle>
+          <text x="${x}" y="${(y + 3.2 * pinScale).toFixed(1)}" text-anchor="middle" font-size="${fSize.toFixed(1)}" font-weight="900" fill="#ffffff">${list.length}</text>
+          <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" font-size="${lSize.toFixed(1)}" fill="${labelColor}" stroke="${pillBg}" stroke-width="${(3 * pinScale).toFixed(1)}" paint-order="stroke" class="map-pin-label">${escapeHtml(cfg.short || city)}</text>
         </g>
       `;
     })
     .join('');
 
+  const vb = REGION_VIEWBOXES[state.mapRegion] || REGION_VIEWBOXES.world;
+
   els.worldMapWrap.innerHTML = `
-    <svg viewBox="0 0 920 440" role="img" aria-label="全球與台灣展覽分佈地圖">
+    <svg viewBox="${vb}" role="img" aria-label="全球與台灣展覽分佈地圖">
       <defs>
         <linearGradient id="oceanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="${oceanTop}" />
           <stop offset="100%" stop-color="${oceanBottom}" />
         </linearGradient>
-        <filter id="landShadow" x="-10%" y="-10%" width="120%" height="120%">
-          <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#fb6f92" flood-opacity="0.18" />
+        <filter id="landShadow" x="-5%" y="-5%" width="110%" height="110%">
+          <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#fb6f92" flood-opacity="0.16" />
         </filter>
       </defs>
-      <rect width="920" height="440" rx="16" fill="url(#oceanGrad)" />
-      <!-- 經緯線 -->
-      <g stroke="${gridColor}" stroke-width="1" stroke-dasharray="4 5">
-        <line x1="0" y1="110" x2="920" y2="110" />
-        <line x1="0" y1="220" x2="920" y2="220" />
-        <line x1="0" y1="330" x2="920" y2="330" />
-        <line x1="230" y1="0" x2="230" y2="440" />
-        <line x1="460" y1="0" x2="460" y2="440" />
-        <line x1="690" y1="0" x2="690" y2="440" />
+      <rect x="0" y="0" width="960" height="440" fill="url(#oceanGrad)" />
+      <g stroke="${gridColor}" stroke-width="0.9" stroke-dasharray="4 5">
+        <line x1="0" y1="110" x2="960" y2="110" />
+        <line x1="0" y1="220" x2="960" y2="220" />
+        <line x1="0" y1="330" x2="960" y2="330" />
+        <line x1="240" y1="0" x2="240" y2="440" />
+        <line x1="480" y1="0" x2="480" y2="440" />
+        <line x1="720" y1="0" x2="720" y2="440" />
       </g>
-      <!-- 可愛海洋波浪與星星裝飾 -->
-      <g fill="none" stroke="${landStroke}" stroke-opacity="0.35" stroke-width="1.6" stroke-linecap="round">
-        <path d="M92 260 Q104 254 116 260 T140 260" />
-        <path d="M370 342 Q382 336 394 342 T418 342" />
-        <path d="M620 286 Q632 280 644 286 T668 286" />
-      </g>
-      ${continentPaths}
-      <!-- 可愛指南針 -->
-      <g transform="translate(56, 376)" opacity="0.88">
-        <circle cx="0" cy="0" r="24" fill="${pillBg}" stroke="${landStroke}" stroke-width="1.6" />
-        <path d="M0 -17 L4.5 -4 L17 0 L4.5 4 L0 17 L-4.5 4 L-17 0 L-4.5 -4 Z" fill="${landHighlight}" stroke="#fb6f92" stroke-width="1.2" />
-        <circle cx="0" cy="0" r="3.2" fill="#fb6f92" />
-        <text x="0" y="-20" text-anchor="middle" font-size="8.5" font-weight="900" fill="#fb6f92">N</text>
-      </g>
+      <g filter="url(#landShadow)">${countriesSvg}</g>
       ${pinsHtml}
     </svg>
   `;
@@ -1547,6 +1530,14 @@ function bindEvents() {
     renderAll();
   });
 
+  document.querySelectorAll('.js-map-zoom').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.mapRegion = btn.dataset.region;
+      document.querySelectorAll('.js-map-zoom').forEach((b) => b.classList.toggle('active', b === btn));
+      renderWorldMap();
+    });
+  });
+
   els.spotlightDetailBtn.addEventListener('click', () => {
     if (state.spotlightExpo) openExpoDetail(state.spotlightExpo.id);
   });
@@ -1738,9 +1729,13 @@ async function init() {
   applyA11y();
   bindEvents();
   try {
-    const res = await fetch(`./data/expos.json?t=${Date.now()}`);
+    const [res, mapRes] = await Promise.all([
+      fetch(`./data/expos.json?t=${Date.now()}`),
+      fetch(`./data/map-paths.json?v=20261209-4`)
+    ]);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const payload = await res.json();
+    state.mapPaths = mapRes.ok ? await mapRes.json() : null;
 
     state.expos = payload.expos || [];
     state.autoAnnouncements = payload.autoAnnouncements || [];
