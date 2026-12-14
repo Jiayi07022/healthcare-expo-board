@@ -2041,12 +2041,12 @@ function setupIntroSplash() {
 }
 
 const HWANG_CHOON_LINES = [
-  '哼！今天有記得看最新的展覽公告嗎？🦊💛',
-  '有按時吃飯才准去逛輔具跟長照展喔！🍙✨',
-  '我右耳裡面藏著一顆小星星，你有發現嗎？⭐',
-  '別忘了把想去的展覽按「♡ 收藏」放進口袋清單！💖',
-  '我是黃春！點上面地圖還能直接看台灣跟全世界展覽喔 🗺️',
-  '如果展期撞到了，清單會幫你亮黃燈提醒喔！⚠️🐥'
+  '送你一朵粉紅小花，今天也要開心看展覽喔 🌸',
+  '我是松喵喵！別小看我的肚肚，上面可是有「王」字腹肌的 🐱✨',
+  '仔細看我的左眼裡面，有藏著一顆小星星喔 ⭐',
+  '覺得哪場展覽不錯就按「♡ 收藏」放進口袋清單吧！💖',
+  '點一下上面的世界與台灣地圖，可以快速看每個城市的展覽喔 🗺️',
+  '我的小花跟粉紅網站是不是超搭的呀～🌷💕'
 ];
 
 let hcLineIndex = 0;
@@ -2057,7 +2057,7 @@ function setupHwangChoonBuddy() {
   const sayNext = () => {
     if (els.hcBuddyWrap.classList.contains('is-minimized')) {
       els.hcBuddyWrap.classList.remove('is-minimized');
-      els.hcBuddyBtn.querySelector('.hc-name-tag').textContent = '黃春 Hwang Choon';
+      els.hcBuddyBtn.querySelector('.hc-name-tag').textContent = '松喵喵 DA-GO-NYANG';
     }
     els.hcBuddyBtn.classList.remove('is-hopping');
     void els.hcBuddyBtn.offsetWidth;
@@ -2078,7 +2078,7 @@ function setupHwangChoonBuddy() {
     e.stopPropagation();
     els.hcSpeech.hidden = true;
     els.hcBuddyWrap.classList.add('is-minimized');
-    els.hcBuddyBtn.querySelector('.hc-name-tag').textContent = '🦊 叫出黃春';
+    els.hcBuddyBtn.querySelector('.hc-name-tag').textContent = '🐱 叫出松喵喵';
   });
 }
 
