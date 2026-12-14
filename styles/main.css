@@ -1244,6 +1244,32 @@ body {
   box-shadow: 0 6px 14px rgba(251, 111, 146, 0.28);
 }
 
+.keyword-cloud-group {
+  margin-top: -6px;
+}
+
+.kw-pill {
+  border: 1.5px dashed var(--pink-300);
+  background: var(--pink-50);
+  color: var(--pink-600);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.kw-pill:hover,
+.kw-pill.active {
+  background: linear-gradient(135deg, var(--pink-400), var(--pink-500));
+  border-style: solid;
+  border-color: transparent;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
 .filter-controls-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1782,9 +1808,34 @@ body {
   border-radius: var(--radius-md);
   padding: 12px 14px;
   display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.planner-item-top {
+  display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
+}
+
+.planner-note-input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.82rem;
+  color: var(--text-main);
+  background: var(--surface);
+  border: 1.5px dashed var(--border-pink);
+  border-radius: 10px;
+  padding: 7px 10px;
+  resize: vertical;
+  min-height: 44px;
+  outline: none;
+}
+
+.planner-note-input:focus {
+  border-style: solid;
+  border-color: var(--pink-500);
 }
 
 .planner-item h4 {
@@ -1877,6 +1928,74 @@ body {
   margin-top: 14px;
   display: grid;
   gap: 5px;
+}
+
+.transit-guide-box {
+  background: var(--bg-cream);
+  border: 1.5px solid var(--border-pink);
+  border-radius: var(--radius-md);
+  padding: 13px 15px;
+  margin-top: 14px;
+  font-size: 0.88rem;
+}
+
+.transit-guide-box strong {
+  color: var(--pink-600);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.poster-preview-box {
+  margin-top: 14px;
+  background: var(--pink-50);
+  border: 2px dashed var(--pink-300);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  text-align: center;
+}
+
+.poster-preview-box canvas {
+  max-width: 280px;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  box-shadow: 0 10px 26px rgba(251, 111, 146, 0.25);
+  display: block;
+  margin: 0 auto 10px;
+}
+
+.commit-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.commit-item {
+  background: var(--surface);
+  border: 1px solid var(--border-pink);
+  border-radius: 10px;
+  padding: 8px 11px;
+  font-size: 0.8rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.commit-item.is-bot {
+  border-left: 4px solid var(--pink-500);
+}
+
+.commit-item a {
+  color: var(--pink-600);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.commit-item a:hover {
+  text-decoration: underline;
 }
 
 .related-grid {

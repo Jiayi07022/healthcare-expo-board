@@ -15,7 +15,7 @@
     rel="stylesheet"
   />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23ff8fab'/%3E%3Cpath d='M32 49s-15-9.2-15-20a8.5 8.5 0 0 1 15-5.3A8.5 8.5 0 0 1 47 29c0 10.8-15 20-15 20z' fill='%23fff5f8'/%3E%3Cpath d='M32 27v10M27 32h10' stroke='%23fb6f92' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./styles/main.css?v=20261209-4" />
+  <link rel="stylesheet" href="./styles/main.css?v=20261214-5" />
 </head>
 <body>
   <!-- 無障礙跳至主內容連結 -->
@@ -300,6 +300,21 @@
         </div>
       </div>
 
+      <!-- 熱門展覽關鍵字雲 -->
+      <div class="filter-group keyword-cloud-group">
+        <span class="filter-label">🔥 熱門展覽關鍵字：</span>
+        <div class="chip-row" id="keyword-cloud">
+          <button type="button" class="kw-pill" data-kw="AI">#AI智慧醫療</button>
+          <button type="button" class="kw-pill" data-kw="無障礙">#無障礙輔具</button>
+          <button type="button" class="kw-pill" data-kw="在宅">#在宅遠距醫療</button>
+          <button type="button" class="kw-pill" data-kw="高齡">#高齡銀髮照護</button>
+          <button type="button" class="kw-pill" data-kw="復健">#復健科技</button>
+          <button type="button" class="kw-pill" data-kw="南港展覽館">#南港展覽館</button>
+          <button type="button" class="kw-pill" data-kw="東京">#日本東京</button>
+          <button type="button" class="kw-pill" data-kw="杜塞道夫">#德國杜塞道夫</button>
+        </div>
+      </div>
+
       <!-- 地區、狀態與搜尋控制列 -->
       <div class="filter-controls-grid">
         <div class="control-item">
@@ -533,6 +548,16 @@
             <li>讀取中…</li>
           </ul>
         </div>
+
+        <div class="sync-log-box" style="margin-top: 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <h4 style="margin:0;">📜 雲端自動更新真實紀錄（GitHub Actions 歷史）</h4>
+            <a href="https://github.com/Jiayi07022/healthcare-expo-board/actions" target="_blank" rel="noopener noreferrer" class="btn-soft-pink btn-xs" style="text-decoration:none;">查看 Actions ↗</a>
+          </div>
+          <div id="commit-timeline" class="commit-timeline">
+            <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">正在讀取雲端排程紀錄…</p>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -558,6 +583,7 @@
   <!-- 複製成功提示 Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./scripts/app.js?v=20261209-4"></script>
+  <script src="./scripts/vendor/qrcode.min.js?v=20261214-5"></script>
+  <script type="module" src="./scripts/app.js?v=20261214-5"></script>
 </body>
 </html>

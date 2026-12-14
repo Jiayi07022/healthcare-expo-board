@@ -40,8 +40,25 @@ const QUIZ_PROFILES = {
   }
 };
 
+const VENUE_GUIDES = [
+  { match: '南港展覽館', transit: '🚇 台北捷運板南線／文湖線「南港展覽館站」1 號或 2 號出口直達；高鐵／台鐵「南港站」轉乘捷運 1 站即達。' },
+  { match: '高雄展覽館', transit: '🚊 高雄輕軌 C8「高雄展覽館站」步行 3 分鐘；捷運紅線「三多商圈站」2 號出口步行約 10 分鐘。' },
+  { match: 'Tokyo Big Sight', transit: '🚝 東京臨海線「國際展示場站」步行 7 分鐘，或搭乘百合海鷗號至「東京Big Sight站」下車直達。' },
+  { match: 'Messe Düsseldorf', transit: '🚈 杜塞道夫中央車站搭乘地鐵 U78 / U79 約 15 分鐘直達「Messe Ost」站，或搭 722 公車。' },
+  { match: 'ExCeL London', transit: '🚇 倫敦伊麗莎白線（Elizabeth line）或 DLR 輕軌至「Custom House」站，出口空橋直達展館。' },
+  { match: 'NEC Birmingham', transit: '🚆 搭乘英國國鐵至「Birmingham International」站，由室內空橋步行 5 分鐘直達 NEC 展廳。' },
+  { match: 'BITEC Bangkok', transit: '🚝 曼谷 BTS 空鐵綠線至「Bang Na 站」1 號出口，經由高架人行空橋直達 BITEC 展館。' },
+  { match: '上海國家會展中心', transit: '🚇 上海地鐵 2 號線、17 號線「國家會展中心站」出站直達；虹橋高鐵／機場車程約 10 分鐘。' },
+  { match: 'Dubai Exhibition Centre', transit: '🚇 杜拜地鐵紅線直達「Expo 2020 站」，出站即為 Expo City DEC 主展館。' },
+  { match: 'McCormick Place', transit: '🚆 芝加哥市區搭乘 Metra Electric 線至「McCormick Place 站」直達會場大廳。' },
+  { match: 'Long Beach', transit: '🚊 洛杉磯 Metro A 線（藍線）至「Downtown Long Beach 站」，步行約 5 分鐘可達。' },
+  { match: 'Anaheim', transit: '🚌 鄰近安那翰迪士尼渡假區接駁網，距洛杉磯國際機場 (LAX) 或約翰韋恩機場 (SNA) 車程約 25–45 分鐘。' },
+  { match: 'Hyatt Regency Grand Cypress', transit: '🚕 距離奧蘭多國際機場 (MCO) 車程約 20 分鐘，會場園區提供住宿與接駁服務。' }
+];
+
 const STORAGE_SAVED_KEY = 'pink-expo-saved-ids';
 const STORAGE_COMPARE_KEY = 'pink-expo-compare-ids';
+const STORAGE_NOTES_KEY = 'pink-expo-notes';
 const STORAGE_THEME_KEY = 'pink-expo-theme';
 const STORAGE_MODE_KEY = 'pink-expo-mode';
 const STORAGE_A11Y_KEY = 'pink-expo-a11y';
@@ -85,6 +102,7 @@ const state = {
   quizScope: 'all',
   savedIds: new Set(JSON.parse(localStorage.getItem(STORAGE_SAVED_KEY) || '[]')),
   compareIds: new Set(JSON.parse(localStorage.getItem(STORAGE_COMPARE_KEY) || '[]')),
+  notes: JSON.parse(localStorage.getItem(STORAGE_NOTES_KEY) || '{}'),
   a11y: { ...defaultA11y, ...JSON.parse(localStorage.getItem(STORAGE_A11Y_KEY) || '{}') },
   spotlightExpo: null,
   speakingId: null
@@ -135,6 +153,7 @@ const els = {
   calendarGrid: document.getElementById('calendar-grid'),
   resultCounter: document.getElementById('result-counter'),
   topicChips: document.getElementById('topic-chips'),
+  keywordCloud: document.getElementById('keyword-cloud'),
   searchInput: document.getElementById('search-input'),
   scopeSelect: document.getElementById('scope-select'),
   statusSelect: document.getElementById('status-select'),
@@ -178,6 +197,7 @@ const els = {
   footerAutoBtn: document.getElementById('footer-auto-btn'),
   closeAutoModalBtn: document.getElementById('close-auto-modal-btn'),
   syncSummaryList: document.getElementById('sync-summary-list'),
+  commitTimeline: document.getElementById('commit-timeline'),
   toast: document.getElementById('toast')
 };
 
@@ -1225,14 +1245,22 @@ function renderPlanner() {
   els.plannerList.innerHTML = savedExpos
     .map((expo) => {
       const status = computeExpoStatus(expo);
+      const note = state.notes[expo.id] || '';
       return `
         <div class="planner-item">
-          <div>
-            <h4>${escapeHtml(expo.title)}</h4>
-            <p>🗓️ ${escapeHtml(formatDateRange(expo.startDate, expo.endDate))} ・ ${escapeHtml(status.label)}</p>
-            <p>📍 ${escapeHtml(expo.city)}｜${escapeHtml(expo.venue)}</p>
+          <div class="planner-item-top">
+            <div>
+              <h4>${escapeHtml(expo.title)}</h4>
+              <p>🗓️ ${escapeHtml(formatDateRange(expo.startDate, expo.endDate))} ・ ${escapeHtml(status.label)}</p>
+              <p>📍 ${escapeHtml(expo.city)}｜${escapeHtml(expo.venue)}</p>
+            </div>
+            <button type="button" class="btn-soft-pink btn-xs js-remove-saved" data-id="${escapeHtml(expo.id)}">移除</button>
           </div>
-          <button type="button" class="btn-soft-pink btn-xs js-remove-saved" data-id="${escapeHtml(expo.id)}">移除</button>
+          <textarea
+            class="planner-note-input js-note-input"
+            data-id="${escapeHtml(expo.id)}"
+            placeholder="✏️ 寫下個人觀展筆記（例如：體驗智慧輔具、詢問長照補助、帶學生證）…"
+          >${escapeHtml(note)}</textarea>
         </div>
       `;
     })
@@ -1241,6 +1269,174 @@ function renderPlanner() {
   els.plannerList.querySelectorAll('.js-remove-saved').forEach((btn) => {
     btn.addEventListener('click', () => toggleSaveExpo(btn.dataset.id));
   });
+
+  els.plannerList.querySelectorAll('.js-note-input').forEach((ta) => {
+    ta.addEventListener('input', () => {
+      state.notes[ta.dataset.id] = ta.value;
+      localStorage.setItem(STORAGE_NOTES_KEY, JSON.stringify(state.notes));
+    });
+  });
+}
+
+function getVenueTransitGuide(expo) {
+  const target = `${expo.venue || ''} ${expo.city || ''}`;
+  const found = VENUE_GUIDES.find((g) => target.includes(g.match));
+  if (found) return found.transit;
+  return expo.scope === 'domestic'
+    ? '🚆 建議出發前至展覽官網確認最新接駁車與大眾運輸轉乘資訊。'
+    : '✈️ 國際展覽建議提前 2–3 個月預訂鄰近地鐵／輕軌站之住宿與機票，並確認展館入場證件規定。';
+}
+
+function wrapCanvasText(ctx, text, maxWidth) {
+  const lines = [];
+  let line = '';
+  for (const ch of text) {
+    const test = line + ch;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = ch;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawExpoPoster(canvas, expo) {
+  const ctx = canvas.getContext('2d');
+  const W = 720;
+  const H = 940;
+  canvas.width = W;
+  canvas.height = H;
+
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, '#fff2f7');
+  grad.addColorStop(0.55, '#ffe1ec');
+  grad.addColorStop(1, '#ffd0e2');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // 可愛背景泡泡
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+  ctx.beginPath();
+  ctx.arc(100, 120, 90, 0, Math.PI * 2);
+  ctx.arc(640, 190, 110, 0, Math.PI * 2);
+  ctx.arc(130, 820, 120, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 主卡片容器
+  ctx.save();
+  ctx.shadowColor = 'rgba(251, 111, 146, 0.22)';
+  ctx.shadowBlur = 28;
+  ctx.shadowOffsetY = 12;
+  ctx.fillStyle = '#ffffff';
+  drawRoundedRect(ctx, 44, 44, W - 88, H - 88, 36);
+  ctx.fill();
+  ctx.restore();
+
+  // 頂部標籤
+  const badgeGrad = ctx.createLinearGradient(80, 80, 320, 120);
+  badgeGrad.addColorStop(0, '#ff8fab');
+  badgeGrad.addColorStop(1, '#fb6f92');
+  ctx.fillStyle = badgeGrad;
+  drawRoundedRect(ctx, 80, 84, 270, 42, 21);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 20px "Noto Sans TC", sans-serif';
+  ctx.fillText(
+    expo.scope === 'domestic' ? '🇹🇼 國內精選醫護展覽' : `🌍 國際展覽・${expo.country}`,
+    102,
+    112
+  );
+
+  // 展覽標題
+  ctx.fillStyle = '#421d2c';
+  ctx.font = '900 34px "Noto Sans TC", sans-serif';
+  const titleLines = wrapCanvasText(ctx, expo.title, W - 168).slice(0, 2);
+  let curY = 182;
+  for (const ln of titleLines) {
+    ctx.fillText(ln, 80, curY);
+    curY += 46;
+  }
+
+  ctx.fillStyle = '#7e5a68';
+  ctx.font = '600 18px "Quicksand", "Noto Sans TC", sans-serif';
+  const enLines = wrapCanvasText(ctx, expo.enTitle, W - 168).slice(0, 2);
+  for (const ln of enLines) {
+    ctx.fillText(ln, 80, curY);
+    curY += 26;
+  }
+
+  // 粉紅資訊框
+  const boxTop = Math.max(curY + 14, 290);
+  ctx.fillStyle = '#fff6f9';
+  ctx.strokeStyle = '#ffd6e0';
+  ctx.lineWidth = 2.5;
+  drawRoundedRect(ctx, 80, boxTop, W - 160, 240, 22);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#4a2c38';
+  ctx.font = '700 20px "Noto Sans TC", sans-serif';
+  ctx.fillText(`🗓️ 展期：${formatDateRange(expo.startDate, expo.endDate)}`, 106, boxTop + 48);
+  ctx.fillText(`📍 地點：${expo.city}｜${expo.venue}`.slice(0, 28), 106, boxTop + 92);
+  ctx.fillText(`🎀 主辦：${expo.organizer}`.slice(0, 28), 106, boxTop + 136);
+  ctx.fillStyle = '#e05378';
+  ctx.fillText(`🏷️ 領域：${(expo.categories || []).join(' ・ ')}`, 106, boxTop + 184);
+
+  // QR Code 區塊
+  const qrTop = boxTop + 268;
+  ctx.fillStyle = '#ffe5ec';
+  drawRoundedRect(ctx, 80, qrTop, W - 160, 210, 24);
+  ctx.fill();
+
+  if (typeof window.qrcode === 'function') {
+    const qr = window.qrcode(0, 'M');
+    qr.addData(expo.url || window.location.href);
+    qr.make();
+    const count = qr.getModuleCount();
+    const qrSize = 156;
+    const cell = qrSize / count;
+    const qx = 108;
+    const qy = qrTop + 27;
+
+    ctx.fillStyle = '#ffffff';
+    drawRoundedRect(ctx, qx - 10, qy - 10, qrSize + 20, qrSize + 20, 14);
+    ctx.fill();
+
+    ctx.fillStyle = '#421d2c';
+    for (let r = 0; r < count; r += 1) {
+      for (let c = 0; c < count; c += 1) {
+        if (qr.isDark(r, c)) {
+          ctx.fillRect(qx + c * cell, qy + r * cell, Math.ceil(cell), Math.ceil(cell));
+        }
+      }
+    }
+  }
+
+  ctx.fillStyle = '#421d2c';
+  ctx.font = '800 22px "Noto Sans TC", sans-serif';
+  ctx.fillText('📱 掃描 QR Code', 300, qrTop + 74);
+  ctx.fillStyle = '#7e5a68';
+  ctx.font = '600 18px "Noto Sans TC", sans-serif';
+  ctx.fillText('立即前往展覽官方網站', 300, qrTop + 110);
+  ctx.fillText('或收藏進你的觀展口袋清單 💖', 300, qrTop + 144);
+
+  // 底部簽名
+  ctx.fillStyle = '#e05378';
+  ctx.font = '700 16px "Noto Sans TC", sans-serif';
+  ctx.fillText('🎀 粉紅醫護展覽公告板｜輔具・長照・遠距醫療・智慧醫療', 120, H - 74);
 }
 
 function openExpoDetail(id) {
@@ -1284,13 +1480,24 @@ function openExpoDetail(id) {
       <p style="margin: 6px 0 0; color: var(--text-muted);">${escapeHtml(expo.summary)}</p>
     </div>
 
+    <div class="transit-guide-box">
+      <strong>🚆 展館交通與參展指南</strong>
+      <span>${escapeHtml(getVenueTransitGuide(expo))}</span>
+    </div>
+
     <div class="expo-actions" style="margin-top: 16px;">
       <a class="btn-primary-pink" href="${escapeHtml(expo.url)}" target="_blank" rel="noopener noreferrer">前往官方網站 ↗</a>
+      <button type="button" class="btn-soft-pink" id="detail-poster-btn">🖼️ 生成分享海報</button>
       <button type="button" class="btn-soft-pink" id="detail-tts-btn">🔊 語音朗讀</button>
       <button type="button" class="btn-soft-pink" id="detail-save-btn">
         ${state.savedIds.has(expo.id) ? '♥ 已收藏' : '♡ 加入清單'}
       </button>
       <button type="button" class="btn-soft-pink" id="detail-ics-btn">📅 行事曆</button>
+    </div>
+
+    <div class="poster-preview-box" id="poster-preview-box" hidden>
+      <canvas id="expo-poster-canvas"></canvas>
+      <button type="button" class="btn-primary-pink" id="download-poster-btn">⬇️ 下載可愛粉紅海報 (.png)</button>
     </div>
 
     <div class="detail-section">
@@ -1310,6 +1517,26 @@ function openExpoDetail(id) {
     </div>
   `;
 
+  document.getElementById('detail-poster-btn')?.addEventListener('click', () => {
+    const box = document.getElementById('poster-preview-box');
+    const canvas = document.getElementById('expo-poster-canvas');
+    if (box && canvas) {
+      box.hidden = false;
+      drawExpoPoster(canvas, expo);
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  });
+  document.getElementById('download-poster-btn')?.addEventListener('click', () => {
+    const canvas = document.getElementById('expo-poster-canvas');
+    if (!canvas) return;
+    const link = document.createElement('a');
+    link.download = `${expo.id}-poster.png`;
+    link.href = canvas.toDataURL('image/png');
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    showToast(`🖼️ 已下載「${expo.title}」粉紅海報！`);
+  });
   document.getElementById('detail-tts-btn')?.addEventListener('click', () => speakExpo(expo));
   document.getElementById('detail-save-btn')?.addEventListener('click', () => {
     toggleSaveExpo(expo.id);
@@ -1386,6 +1613,14 @@ function syncTopicChipsUi() {
   });
 }
 
+function syncKeywordCloudUi() {
+  if (!els.keywordCloud) return;
+  const kw = state.search.trim().toLowerCase();
+  els.keywordCloud.querySelectorAll('.kw-pill').forEach((btn) => {
+    btn.classList.toggle('active', kw !== '' && btn.dataset.kw.toLowerCase() === kw);
+  });
+}
+
 function resetFilters() {
   state.selectedTopics.clear();
   state.selectedCity = 'all';
@@ -1404,6 +1639,7 @@ function resetFilters() {
   els.sortSelect.value = 'upcoming-first';
 
   syncTopicChipsUi();
+  syncKeywordCloudUi();
   renderMapAndHotspots();
   renderCharts();
   renderAll();
@@ -1421,6 +1657,39 @@ function switchInsightTab(tab) {
   els.insightCalView.hidden = tab !== 'calendar';
 }
 
+async function loadCloudSyncTimeline() {
+  if (!els.commitTimeline) return;
+  try {
+    const res = await fetch('https://api.github.com/repos/Jiayi07022/healthcare-expo-board/commits?per_page=8');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const commits = await res.json();
+    if (!Array.isArray(commits) || commits.length === 0) {
+      els.commitTimeline.innerHTML = '<p style="margin:0;font-size:0.84rem;color:var(--text-muted);">尚無雲端紀錄。</p>';
+      return;
+    }
+    els.commitTimeline.innerHTML = commits
+      .map((c) => {
+        const msg = c.commit?.message?.split('\n')[0] || '';
+        const author = c.commit?.author?.name || '';
+        const date = formatDateTime(c.commit?.author?.date);
+        const isBot = author.includes('actions') || msg.includes('auto-update');
+        return `
+          <div class="commit-item ${isBot ? 'is-bot' : ''}">
+            <div>
+              <div><strong>${isBot ? '🤖 自動排程同步' : '🎀 網頁功能更新'}</strong>・${escapeHtml(msg)}</div>
+              <div style="color:var(--text-muted);font-size:0.75rem;">🕒 ${escapeHtml(date)}</div>
+            </div>
+            <a href="${escapeHtml(c.html_url)}" target="_blank" rel="noopener noreferrer">檢視 ↗</a>
+          </div>
+        `;
+      })
+      .join('');
+  } catch {
+    els.commitTimeline.innerHTML =
+      '<p style="margin:0;font-size:0.82rem;color:var(--text-muted);">無法即時連線 GitHub API，請點右上角「查看 Actions ↗」檢視完整每日排程紀錄。</p>';
+  }
+}
+
 function renderSyncSummaryModal() {
   const summary = state.syncSummary || {};
   const lines = [
@@ -1431,6 +1700,7 @@ function renderSyncSummaryModal() {
     `政府開放資料比對新增：${summary.openDataMatchedCount ?? 0} 場`
   ];
   els.syncSummaryList.innerHTML = lines.map((line) => `<li>${escapeHtml(line)}</li>`).join('');
+  loadCloudSyncTimeline();
 }
 
 function renderAll() {
@@ -1557,6 +1827,17 @@ function bindEvents() {
 
   els.searchInput.addEventListener('input', (e) => {
     state.search = e.target.value;
+    syncKeywordCloudUi();
+    renderAll();
+  });
+
+  els.keywordCloud?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.kw-pill');
+    if (!btn) return;
+    const kw = btn.dataset.kw;
+    state.search = state.search.trim().toLowerCase() === kw.toLowerCase() ? '' : kw;
+    els.searchInput.value = state.search;
+    syncKeywordCloudUi();
     renderAll();
   });
   els.scopeSelect.addEventListener('change', (e) => {
@@ -1618,7 +1899,7 @@ function bindEvents() {
   els.exportCsvBtn.addEventListener('click', () => {
     const saved = state.expos.filter((e) => state.savedIds.has(e.id));
     if (saved.length === 0) return showToast('請先收藏至少一場展覽喔！');
-    const header = ['展覽名稱', '英文名稱', '地區', '國家', '城市', '展館', '開始日期', '結束日期', '領域分類', '官網'];
+    const header = ['展覽名稱', '英文名稱', '地區', '國家', '城市', '展館', '開始日期', '結束日期', '領域分類', '個人觀展筆記', '官網'];
     const rows = saved.map((e) =>
       [
         e.title,
@@ -1630,6 +1911,7 @@ function bindEvents() {
         e.startDate,
         e.endDate,
         (e.categories || []).join(' / '),
+        state.notes[e.id] || '',
         e.url
       ]
         .map((cell) => `"${String(cell || '').replace(/"/g, '""')}"`)
