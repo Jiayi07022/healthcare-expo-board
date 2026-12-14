@@ -1451,7 +1451,7 @@ function drawExpoPoster(canvas, expo) {
   // 底部簽名
   ctx.fillStyle = '#e05378';
   ctx.font = '700 16px "Noto Sans TC", sans-serif';
-  ctx.fillText('🎀 粉紅醫護展覽公告板｜輔具・長照・遠距醫療・智慧醫療', 120, H - 74);
+  ctx.fillText('🎀 醫護展覽公告板｜輔具・長照・遠距醫療・智慧醫療', 142, H - 74);
 }
 
 function openExpoDetail(id) {
