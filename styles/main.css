@@ -791,6 +791,29 @@ body {
   animation: float 3.2s ease-in-out infinite;
 }
 
+.hero-dgn-head {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  margin-left: 6px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  filter: drop-shadow(0 6px 12px rgba(251, 111, 146, 0.28));
+  animation: float 3.2s ease-in-out infinite;
+  transition: transform 0.2s ease;
+}
+
+.hero-dgn-head:hover {
+  transform: scale(1.14) rotate(-5deg);
+}
+
+.hero-dgn-head.is-hopping {
+  animation: hcHop 0.45s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
 @keyframes float {
   0%, 100% { transform: translateY(0) rotate(0deg); }
   50% { transform: translateY(-4px) rotate(12deg); }

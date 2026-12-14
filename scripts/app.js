@@ -200,11 +200,7 @@ const els = {
   commitTimeline: document.getElementById('commit-timeline'),
   introSplash: document.getElementById('intro-splash'),
   introSkipBtn: document.getElementById('intro-skip-btn'),
-  hcBuddyWrap: document.getElementById('hc-buddy-wrap'),
-  hcBuddyBtn: document.getElementById('hc-buddy-btn'),
-  hcSpeech: document.getElementById('hc-speech'),
-  hcSpeechText: document.getElementById('hc-speech-text'),
-  hcHideBtn: document.getElementById('hc-hide-btn'),
+  heroDgnBtn: document.getElementById('hero-dgn-btn'),
   toast: document.getElementById('toast')
 };
 
@@ -2040,45 +2036,23 @@ function setupIntroSplash() {
   setTimeout(() => dismissIntroSplash(false), 1250);
 }
 
-const HWANG_CHOON_LINES = [
-  '送你一朵粉紅小花，今天也要開心看展覽喔 🌸',
-  '我是松喵喵！別小看我的肚肚，上面可是有「王」字腹肌的 🐱✨',
-  '仔細看我的左眼裡面，有藏著一顆小星星喔 ⭐',
-  '覺得哪場展覽不錯就按「♡ 收藏」放進口袋清單吧！💖',
-  '點一下上面的世界與台灣地圖，可以快速看每個城市的展覽喔 🗺️',
-  '我的小花跟粉紅網站是不是超搭的呀～🌷💕'
+const DGN_LINES = [
+  '喵！我是松喵喵（DA-GO-NYANG），祝你逛展開心 🌸',
+  '仔細看我的右眼裡有藏一顆小星星喔 ⭐',
+  '覺得不錯的展覽記得點「♡ 收藏」放進口袋清單 💖',
+  '點一下世界與台灣地圖，可以快速看各城市展場 🗺️'
 ];
 
-let hcLineIndex = 0;
+let dgnLineIndex = 0;
 
-function setupHwangChoonBuddy() {
-  if (!els.hcBuddyBtn || !els.hcBuddyWrap) return;
-
-  const sayNext = () => {
-    if (els.hcBuddyWrap.classList.contains('is-minimized')) {
-      els.hcBuddyWrap.classList.remove('is-minimized');
-      els.hcBuddyBtn.querySelector('.hc-name-tag').textContent = '松喵喵 DA-GO-NYANG';
-    }
-    els.hcBuddyBtn.classList.remove('is-hopping');
-    void els.hcBuddyBtn.offsetWidth;
-    els.hcBuddyBtn.classList.add('is-hopping');
-
-    els.hcSpeechText.textContent = HWANG_CHOON_LINES[hcLineIndex % HWANG_CHOON_LINES.length];
-    hcLineIndex += 1;
-    els.hcSpeech.hidden = false;
-
-    clearTimeout(setupHwangChoonBuddy._timer);
-    setupHwangChoonBuddy._timer = setTimeout(() => {
-      if (els.hcSpeech) els.hcSpeech.hidden = true;
-    }, 4500);
-  };
-
-  els.hcBuddyBtn.addEventListener('click', sayNext);
-  els.hcHideBtn?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    els.hcSpeech.hidden = true;
-    els.hcBuddyWrap.classList.add('is-minimized');
-    els.hcBuddyBtn.querySelector('.hc-name-tag').textContent = '🐱 叫出松喵喵';
+function setupDaGoNyangHead() {
+  if (!els.heroDgnBtn) return;
+  els.heroDgnBtn.addEventListener('click', () => {
+    els.heroDgnBtn.classList.remove('is-hopping');
+    void els.heroDgnBtn.offsetWidth;
+    els.heroDgnBtn.classList.add('is-hopping');
+    showToast(DGN_LINES[dgnLineIndex % DGN_LINES.length]);
+    dgnLineIndex += 1;
   });
 }
 
@@ -2087,7 +2061,7 @@ async function init() {
   applyMode(localStorage.getItem(STORAGE_MODE_KEY) || 'light');
   applyA11y();
   setupIntroSplash();
-  setupHwangChoonBuddy();
+  setupDaGoNyangHead();
   bindEvents();
   try {
     const [res, mapRes] = await Promise.all([
