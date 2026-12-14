@@ -394,13 +394,13 @@ function projectCoord(lat, lng, dx = 0, dy = 0) {
 function renderTaiwanInset(byCity) {
   if (!els.taiwanInsetWrap) return;
   const isDark = document.documentElement.getAttribute('data-mode') === 'dark';
-  const seaTop = isDark ? '#20131b' : '#fff5f8';
-  const seaBot = isDark ? '#2c1925' : '#ffe8f0';
-  const countyFill = isDark ? '#422335' : '#ffdce7';
-  const countyHostFill = isDark ? '#7b3e5e' : '#ff9ebb';
-  const countyStroke = isDark ? '#24141e' : '#ffffff';
-  const borderPink = isDark ? '#ff9ebb' : '#fb6f92';
-  const textFill = isDark ? '#fceaf1' : '#4a2535';
+  const seaTop = isDark ? '#140b12' : '#eef4ff';
+  const seaBot = isDark ? '#1e101b' : '#f8ecff';
+  const countyFill = isDark ? '#6d3a55' : '#f7b2c4';
+  const countyHostFill = isDark ? '#ff4d84' : '#d6336c';
+  const countyStroke = isDark ? '#ffc2d1' : '#ffffff';
+  const borderPink = isDark ? '#ff9ebb' : '#c9184a';
+  const textFill = isDark ? '#ffffff' : '#3a1624';
 
   const taipeiCount = (byCity.get('台北') || []).length;
   const kaohsiungCount = (byCity.get('高雄') || []).length;
@@ -412,7 +412,7 @@ function renderTaiwanInset(byCity) {
     .map((c) => {
       const isHost = c.name === '台北市' || c.name === '高雄市';
       const fill = isHost ? countyHostFill : countyFill;
-      return `<path d="${c.d}" fill="${fill}" stroke="${countyStroke}" stroke-width="0.9"><title>${escapeHtml(c.name)}</title></path>`;
+      return `<path d="${c.d}" fill="${fill}" stroke="${countyStroke}" stroke-width="1.2"><title>${escapeHtml(c.name)}</title></path>`;
     })
     .join('');
 
@@ -424,30 +424,30 @@ function renderTaiwanInset(byCity) {
           <stop offset="100%" stop-color="${seaBot}" />
         </linearGradient>
         <filter id="twShadow" x="-10%" y="-10%" width="120%" height="120%">
-          <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#fb6f92" flood-opacity="0.22" />
+          <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#9e1946" flood-opacity="0.28" />
         </filter>
       </defs>
       <rect width="280" height="280" rx="14" fill="url(#twSea)" />
       <g filter="url(#twShadow)">${countiesSvg}</g>
 
       <!-- 高鐵連線 -->
-      <path d="M214.5 36.7 Q148 118 105.3 210.8" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 3" opacity="0.9" />
+      <path d="M214.5 36.7 Q148 118 105.3 210.8" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-dasharray="4 3" opacity="0.95" />
 
       <!-- 台北座標 (25.03, 121.56) -->
       <g class="map-pin ${tpActive ? 'active' : ''}" data-city="台北" tabindex="0" role="button" aria-label="台北 共 ${taipeiCount} 場展覽">
-        <circle cx="214.5" cy="36.7" r="16" fill="#fb6f92" opacity="0.28" class="map-pulse-ring"></circle>
-        <circle cx="214.5" cy="36.7" r="10.5" fill="${tpActive ? '#d6336c' : '#fb6f92'}" stroke="#ffffff" stroke-width="2.4"></circle>
+        <circle cx="214.5" cy="36.7" r="16" fill="#c9184a" opacity="0.28" class="map-pulse-ring"></circle>
+        <circle cx="214.5" cy="36.7" r="10.5" fill="${tpActive ? '#9e1946' : '#c9184a'}" stroke="#ffffff" stroke-width="2.6"></circle>
         <text x="214.5" y="40.5" text-anchor="middle" font-size="10.5" font-weight="900" fill="#ffffff">${taipeiCount}</text>
-        <rect x="148" y="54" width="118" height="24" rx="12" fill="${isDark ? '#2a1925' : '#ffffff'}" stroke="${borderPink}" stroke-width="1.4"/>
+        <rect x="148" y="54" width="118" height="24" rx="12" fill="${isDark ? '#2a1925' : '#ffffff'}" stroke="${borderPink}" stroke-width="1.6"/>
         <text x="207" y="70" text-anchor="middle" font-size="11.5" font-weight="800" fill="${textFill}">台北南港 (${taipeiCount}場)</text>
       </g>
 
       <!-- 高雄座標 (22.62, 120.30) -->
       <g class="map-pin ${khActive ? 'active' : ''}" data-city="高雄" tabindex="0" role="button" aria-label="高雄 共 ${kaohsiungCount} 場展覽">
-        <circle cx="105.3" cy="210.8" r="15" fill="#fb6f92" opacity="0.28" class="map-pulse-ring"></circle>
-        <circle cx="105.3" cy="210.8" r="10" fill="${khActive ? '#d6336c' : '#fb6f92'}" stroke="#ffffff" stroke-width="2.4"></circle>
+        <circle cx="105.3" cy="210.8" r="15" fill="#c9184a" opacity="0.28" class="map-pulse-ring"></circle>
+        <circle cx="105.3" cy="210.8" r="10" fill="${khActive ? '#9e1946' : '#c9184a'}" stroke="#ffffff" stroke-width="2.6"></circle>
         <text x="105.3" y="214.5" text-anchor="middle" font-size="10" font-weight="900" fill="#ffffff">${kaohsiungCount}</text>
-        <rect x="14" y="232" width="118" height="24" rx="12" fill="${isDark ? '#2a1925' : '#ffffff'}" stroke="${borderPink}" stroke-width="1.4"/>
+        <rect x="14" y="232" width="118" height="24" rx="12" fill="${isDark ? '#2a1925' : '#ffffff'}" stroke="${borderPink}" stroke-width="1.6"/>
         <text x="73" y="248" text-anchor="middle" font-size="11.5" font-weight="800" fill="${textFill}">高雄展覽館 (${kaohsiungCount}場)</text>
       </g>
     </svg>
@@ -474,15 +474,16 @@ function renderTaiwanInset(byCity) {
 function renderWorldMap() {
   if (!els.worldMapWrap) return;
   const isDark = document.documentElement.getAttribute('data-mode') === 'dark';
-  const landBase = isDark ? '#3a2030' : '#ffe3ec';
-  const landHost = isDark ? '#6c3855' : '#ffb3c8';
-  const landTaiwan = '#fb6f92';
-  const landStroke = isDark ? '#24141e' : '#ffffff';
-  const oceanTop = isDark ? '#180d14' : '#fff8fb';
-  const oceanBottom = isDark ? '#261420' : '#ffecf3';
-  const gridColor = isDark ? '#321c2a' : '#ffd8e6';
-  const labelColor = isDark ? '#fceaf1' : '#572d3f';
-  const pillBg = isDark ? 'rgba(28, 15, 23, 0.88)' : 'rgba(255, 255, 255, 0.92)';
+  const landBase = isDark ? '#4a2b3d' : '#ebd0dc';
+  const landHost = isDark ? '#ff6b93' : '#ff7597';
+  const landTaiwan = isDark ? '#ff2a6d' : '#c9184a';
+  const landStroke = isDark ? '#7f506c' : '#b57b93';
+  const landHostStroke = isDark ? '#ffd6e0' : '#c9184a';
+  const oceanTop = isDark ? '#120910' : '#f4f7ff';
+  const oceanBottom = isDark ? '#1c0f18' : '#fceef5';
+  const gridColor = isDark ? '#321c2a' : '#dce2f2';
+  const labelColor = isDark ? '#ffffff' : '#3a1624';
+  const pillBg = isDark ? 'rgba(20, 10, 16, 0.92)' : 'rgba(255, 255, 255, 0.95)';
 
   const byCity = new Map();
   for (const expo of state.expos) {
@@ -497,7 +498,9 @@ function renderWorldMap() {
       const isTw = c.id === '158';
       const isHost = HOST_COUNTRY_IDS.has(c.id);
       const fill = isTw ? landTaiwan : isHost ? landHost : landBase;
-      return `<path class="map-country" d="${c.d}" fill="${fill}" stroke="${landStroke}" stroke-width="${state.mapRegion === 'world' ? 0.65 : 0.4}"><title>${escapeHtml(c.name)}</title></path>`;
+      const stroke = isTw ? '#ffffff' : isHost ? landHostStroke : landStroke;
+      const sw = state.mapRegion === 'world' ? (isHost ? 0.95 : 0.75) : (isHost ? 0.55 : 0.42);
+      return `<path class="map-country" d="${c.d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"><title>${escapeHtml(c.name)}</title></path>`;
     })
     .join('');
 
@@ -510,7 +513,7 @@ function renderWorldMap() {
       const { x, y } = projectCoord(cfg.lat, cfg.lng, (cfg.dx || 0) * offsetMul, (cfg.dy || 0) * offsetMul);
       const isDomestic = list[0].scope === 'domestic';
       const isActive = state.selectedCity === city;
-      const fill = isActive ? '#d6336c' : isDomestic ? '#fb6f92' : '#8b5cf6';
+      const fill = isActive ? '#9e1946' : isDomestic ? '#c9184a' : '#6d28d9';
 
       const rMain = (isActive ? 10 : 8) * pinScale;
       const rRing = 14 * pinScale;
@@ -534,10 +537,10 @@ function renderWorldMap() {
 
       return `
         <g class="map-pin ${isActive ? 'active' : ''}" data-city="${escapeHtml(city)}" tabindex="0" role="button" aria-label="${escapeHtml(city)} 共 ${list.length} 場展覽">
-          <circle cx="${x}" cy="${y}" r="${rRing.toFixed(1)}" fill="${fill}" opacity="0.28" class="map-pulse-ring"></circle>
-          <circle cx="${x}" cy="${y}" r="${rMain.toFixed(1)}" fill="${fill}" stroke="#ffffff" stroke-width="${(2.2 * pinScale).toFixed(1)}"></circle>
+          <circle cx="${x}" cy="${y}" r="${rRing.toFixed(1)}" fill="${fill}" opacity="0.32" class="map-pulse-ring"></circle>
+          <circle cx="${x}" cy="${y}" r="${rMain.toFixed(1)}" fill="${fill}" stroke="#ffffff" stroke-width="${(2.6 * pinScale).toFixed(1)}"></circle>
           <text x="${x}" y="${(y + 3.2 * pinScale).toFixed(1)}" text-anchor="middle" font-size="${fSize.toFixed(1)}" font-weight="900" fill="#ffffff">${list.length}</text>
-          <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" font-size="${lSize.toFixed(1)}" fill="${labelColor}" stroke="${pillBg}" stroke-width="${(3 * pinScale).toFixed(1)}" paint-order="stroke" class="map-pin-label">${escapeHtml(cfg.short || city)}</text>
+          <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" font-size="${lSize.toFixed(1)}" fill="${labelColor}" stroke="${pillBg}" stroke-width="${(3.4 * pinScale).toFixed(1)}" paint-order="stroke" class="map-pin-label">${escapeHtml(cfg.short || city)}</text>
         </g>
       `;
     })
@@ -553,7 +556,7 @@ function renderWorldMap() {
           <stop offset="100%" stop-color="${oceanBottom}" />
         </linearGradient>
         <filter id="landShadow" x="-5%" y="-5%" width="110%" height="110%">
-          <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#fb6f92" flood-opacity="0.16" />
+          <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#9e1946" flood-opacity="0.2" />
         </filter>
       </defs>
       <rect x="0" y="0" width="960" height="440" fill="url(#oceanGrad)" />
