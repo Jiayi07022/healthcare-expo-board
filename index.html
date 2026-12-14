@@ -15,10 +15,15 @@
     rel="stylesheet"
   />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23ff8fab'/%3E%3Cpath d='M32 49s-15-9.2-15-20a8.5 8.5 0 0 1 15-5.3A8.5 8.5 0 0 1 47 29c0 10.8-15 20-15 20z' fill='%23fff5f8'/%3E%3Cpath d='M32 27v10M27 32h10' stroke='%23fb6f92' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./styles/main.css?v=20261214-8" />
+  <link rel="stylesheet" href="./styles/main.css?v=20261214-9" />
 </head>
 <body>
-  <!-- 可愛粉紅開啟歡迎動畫 -->
+  <!-- 無障礙跳至主內容連結 -->
+  <a href="#main-content" class="skip-link">跳至展覽公告主要內容</a>
+
+  <!-- 柔光抗藍光護眼濾鏡 & 無障礙閱讀輔助線 -->
+  <div id="eye-care-overlay" class="eye-care-overlay" aria-hidden="true" hidden></div>
+  <div id="reading-guide" class="reading-guide" aria-hidden="true" hidden></div>
   <div id="intro-splash" class="intro-splash" aria-hidden="true">
     <div class="intro-petals">
       <span class="petal p1">✿</span>
@@ -114,6 +119,12 @@
         </div>
         <button type="button" class="a11y-toggle" id="a11y-contrast-btn" aria-pressed="false">
           🌗 高對比模式
+        </button>
+        <button type="button" class="a11y-toggle" id="a11y-easyread-btn" aria-pressed="false">
+          📖 易讀寬鬆排版
+        </button>
+        <button type="button" class="a11y-toggle" id="a11y-eyecare-btn" aria-pressed="false">
+          🔆 柔光護眼濾鏡
         </button>
         <button type="button" class="a11y-toggle" id="a11y-motion-btn" aria-pressed="false">
           🧘 減少動態效果
@@ -344,6 +355,9 @@
               <span>📅 時程表</span>
             </button>
           </div>
+          <button type="button" class="reset-btn" id="share-filter-btn" title="複製目前篩選結果網址分享給朋友">
+            🔗 分享篩選
+          </button>
           <button type="button" class="reset-btn" id="reset-filters-btn">
             ↺ 重設篩選
           </button>
@@ -380,15 +394,18 @@
       <!-- 地區、狀態與搜尋控制列 -->
       <div class="filter-controls-grid">
         <div class="control-item">
-          <label for="search-input" class="control-label">關鍵字搜尋</label>
+          <label for="search-input" class="control-label">關鍵字搜尋（按 / 快速輸入）</label>
           <div class="search-input-wrap">
             <span class="search-icon" aria-hidden="true">🔎</span>
             <input
               type="search"
               id="search-input"
-              class="cute-input"
-              placeholder="搜尋展名、城市、場館或關鍵字…"
+              class="cute-input cute-input-with-mic"
+              placeholder="搜尋展名、城市或說關鍵字…"
             />
+            <button type="button" class="voice-search-btn" id="voice-search-btn" title="語音搜尋展覽" aria-label="語音搜尋展覽">
+              🎙️
+            </button>
           </div>
         </div>
 
@@ -475,8 +492,11 @@
     </section>
   </main>
 
-  <!-- 右下角懸浮按鈕列：展覽比較 + 我的觀展口袋清單 -->
+  <!-- 右下角懸浮按鈕列：回到頂部 + 展覽比較 + 我的觀展口袋清單 -->
   <div class="floating-dock">
+    <button type="button" class="floating-top-btn" id="back-to-top-btn" hidden aria-label="回到頁面頂部" title="回到頂部">
+      ⬆️ 頂部
+    </button>
     <button type="button" class="floating-compare-btn" id="open-compare-btn" hidden>
       <span>⚖️ 比較展覽</span>
       <span class="planner-count-pill" id="compare-count">0</span>
@@ -645,7 +665,7 @@
   <!-- 複製成功提示 Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./scripts/vendor/qrcode.min.js?v=20261214-8"></script>
-  <script type="module" src="./scripts/app.js?v=20261214-8"></script>
+  <script src="./scripts/vendor/qrcode.min.js?v=20261214-9"></script>
+  <script type="module" src="./scripts/app.js?v=20261214-9"></script>
 </body>
 </html>

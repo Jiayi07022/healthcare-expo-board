@@ -172,6 +172,36 @@ body {
   top: 14px;
 }
 
+.eye-care-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 200, 120, 0.22);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 94;
+}
+
+.eye-care-overlay[hidden] {
+  display: none;
+}
+
+/* 易讀寬鬆排版模式 */
+html.a11y-easy-read body {
+  letter-spacing: 0.06em;
+  word-spacing: 0.14em;
+  line-height: 1.95;
+  background: var(--bg-blush);
+}
+
+html.a11y-easy-read .bg-decorations {
+  display: none;
+}
+
+html.a11y-easy-read .expo-desc,
+html.a11y-easy-read .hero-subtitle {
+  line-height: 2;
+}
+
 .reading-guide {
   position: fixed;
   left: 0;
@@ -1661,6 +1691,40 @@ body {
   padding-left: 36px;
 }
 
+.cute-input-with-mic {
+  padding-right: 42px;
+}
+
+.voice-search-btn {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-pink);
+  background: var(--pink-50);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.voice-search-btn:hover {
+  background: var(--pink-100);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.voice-search-btn.is-listening {
+  background: linear-gradient(135deg, var(--pink-400), var(--pink-500));
+  border-color: transparent;
+  box-shadow: 0 0 0 5px rgba(251, 111, 146, 0.28);
+  animation: pulse 1.2s infinite;
+}
+
 .cute-input:focus,
 .cute-select:focus {
   border-color: var(--pink-500);
@@ -2048,7 +2112,8 @@ body {
 }
 
 .floating-planner-btn,
-.floating-compare-btn {
+.floating-compare-btn,
+.floating-top-btn {
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -2065,6 +2130,19 @@ body {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+.floating-top-btn {
+  background: var(--surface);
+  color: var(--pink-600);
+  border-color: var(--pink-300);
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.floating-top-btn[hidden] {
+  display: none;
+}
+
 .floating-compare-btn {
   background: linear-gradient(135deg, #a78bfa, #7c3aed);
   box-shadow: 0 14px 30px rgba(124, 58, 237, 0.34);
@@ -2075,7 +2153,8 @@ body {
 }
 
 .floating-planner-btn:hover,
-.floating-compare-btn:hover {
+.floating-compare-btn:hover,
+.floating-top-btn:hover {
   transform: translateY(-3px) scale(1.02);
 }
 

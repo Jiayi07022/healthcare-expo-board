@@ -66,6 +66,8 @@ const STORAGE_A11Y_KEY = 'pink-expo-a11y';
 const defaultA11y = {
   font: '100',
   highContrast: false,
+  easyRead: false,
+  eyeCare: false,
   reduceMotion: false,
   readingGuide: false
 };
@@ -115,10 +117,13 @@ const els = {
   closeA11yBtn: document.getElementById('close-a11y-btn'),
   a11yPanel: document.getElementById('a11y-panel'),
   a11yContrastBtn: document.getElementById('a11y-contrast-btn'),
+  a11yEasyReadBtn: document.getElementById('a11y-easyread-btn'),
+  a11yEyeCareBtn: document.getElementById('a11y-eyecare-btn'),
   a11yMotionBtn: document.getElementById('a11y-motion-btn'),
   a11yGuideBtn: document.getElementById('a11y-guide-btn'),
   a11yStopTtsBtn: document.getElementById('a11y-stop-tts-btn'),
   a11yResetBtn: document.getElementById('a11y-reset-btn'),
+  eyeCareOverlay: document.getElementById('eye-care-overlay'),
   readingGuide: document.getElementById('reading-guide'),
   statTotal: document.getElementById('stat-total'),
   statUpcoming: document.getElementById('stat-upcoming'),
@@ -155,11 +160,13 @@ const els = {
   topicChips: document.getElementById('topic-chips'),
   keywordCloud: document.getElementById('keyword-cloud'),
   searchInput: document.getElementById('search-input'),
+  voiceSearchBtn: document.getElementById('voice-search-btn'),
   scopeSelect: document.getElementById('scope-select'),
   statusSelect: document.getElementById('status-select'),
   yearSelect: document.getElementById('year-select'),
   monthSelect: document.getElementById('month-select'),
   sortSelect: document.getElementById('sort-select'),
+  shareFilterBtn: document.getElementById('share-filter-btn'),
   resetBtn: document.getElementById('reset-filters-btn'),
   viewGridBtn: document.getElementById('view-grid-btn'),
   viewTimelineBtn: document.getElementById('view-timeline-btn'),
@@ -201,6 +208,7 @@ const els = {
   introSplash: document.getElementById('intro-splash'),
   introSkipBtn: document.getElementById('intro-skip-btn'),
   heroDgnBtn: document.getElementById('hero-dgn-btn'),
+  backToTopBtn: document.getElementById('back-to-top-btn'),
   toast: document.getElementById('toast')
 };
 
@@ -294,16 +302,20 @@ function applyMode(mode) {
 }
 
 function applyA11y() {
-  const { font, highContrast, reduceMotion, readingGuide } = state.a11y;
+  const { font, highContrast, easyRead, eyeCare, reduceMotion, readingGuide } = state.a11y;
   document.documentElement.setAttribute('data-font', font);
   document.documentElement.classList.toggle('a11y-high-contrast', Boolean(highContrast));
+  document.documentElement.classList.toggle('a11y-easy-read', Boolean(easyRead));
   document.documentElement.classList.toggle('a11y-reduce-motion', Boolean(reduceMotion));
+  if (els.eyeCareOverlay) els.eyeCareOverlay.hidden = !eyeCare;
   els.readingGuide.hidden = !readingGuide;
 
   document.querySelectorAll('.a11y-btn[data-font]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.font === font);
   });
   els.a11yContrastBtn.setAttribute('aria-pressed', String(Boolean(highContrast)));
+  els.a11yEasyReadBtn?.setAttribute('aria-pressed', String(Boolean(easyRead)));
+  els.a11yEyeCareBtn?.setAttribute('aria-pressed', String(Boolean(eyeCare)));
   els.a11yMotionBtn.setAttribute('aria-pressed', String(Boolean(reduceMotion)));
   els.a11yGuideBtn.setAttribute('aria-pressed', String(Boolean(readingGuide)));
 
@@ -1706,7 +1718,65 @@ function renderSyncSummaryModal() {
   loadCloudSyncTimeline();
 }
 
+function syncUrlFromState() {
+  const params = new URLSearchParams();
+  if (state.selectedTopics.size > 0) params.set('topics', [...state.selectedTopics].join(','));
+  if (state.selectedCity !== 'all') params.set('city', state.selectedCity);
+  if (state.scope !== 'all') params.set('scope', state.scope);
+  if (state.status !== 'all') params.set('status', state.status);
+  if (state.year !== 'all') params.set('year', state.year);
+  if (state.month !== 'all') params.set('month', state.month);
+  if (state.sort !== 'upcoming-first') params.set('sort', state.sort);
+  if (state.search.trim()) params.set('q', state.search.trim());
+
+  const query = params.toString();
+  const nextUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
+  window.history.replaceState(null, '', nextUrl);
+}
+
+function restoreStateFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const topics = params.get('topics');
+  if (topics) {
+    topics
+      .split(',')
+      .map((t) => t.trim())
+      .filter((t) => TOPIC_META[t])
+      .forEach((t) => state.selectedTopics.add(t));
+  }
+  const city = params.get('city');
+  if (city && CITY_COORDS[city]) state.selectedCity = city;
+
+  const scope = params.get('scope');
+  if (['all', 'domestic', 'international'].includes(scope)) state.scope = scope;
+
+  const status = params.get('status');
+  if (['all', 'active', 'upcoming', 'ongoing', 'ended'].includes(status)) state.status = status;
+
+  const year = params.get('year');
+  if (year && [...els.yearSelect.options].some((o) => o.value === year)) state.year = year;
+
+  const month = params.get('month');
+  if (month && [...els.monthSelect.options].some((o) => o.value === month)) state.month = month;
+
+  const sort = params.get('sort');
+  if (['upcoming-first', 'date-asc', 'date-desc', 'domestic-first'].includes(sort)) state.sort = sort;
+
+  const q = params.get('q');
+  if (q) state.search = q;
+
+  els.searchInput.value = state.search;
+  els.scopeSelect.value = state.scope;
+  els.statusSelect.value = state.status;
+  els.yearSelect.value = state.year;
+  els.monthSelect.value = state.month;
+  els.sortSelect.value = state.sort;
+  syncTopicChipsUi();
+  syncKeywordCloudUi();
+}
+
 function renderAll() {
+  syncUrlFromState();
   renderExpos();
   renderAutoAnnouncements();
 }
@@ -1741,6 +1811,16 @@ function bindEvents() {
   els.a11yContrastBtn.addEventListener('click', () => {
     state.a11y.highContrast = !state.a11y.highContrast;
     applyA11y();
+  });
+  els.a11yEasyReadBtn?.addEventListener('click', () => {
+    state.a11y.easyRead = !state.a11y.easyRead;
+    applyA11y();
+    showToast(state.a11y.easyRead ? '📖 已開啟易讀寬鬆排版' : '已恢復標準排版');
+  });
+  els.a11yEyeCareBtn?.addEventListener('click', () => {
+    state.a11y.eyeCare = !state.a11y.eyeCare;
+    applyA11y();
+    showToast(state.a11y.eyeCare ? '🔆 已開啟柔光抗藍光護眼濾鏡' : '已關閉護眼濾鏡');
   });
   els.a11yMotionBtn.addEventListener('click', () => {
     state.a11y.reduceMotion = !state.a11y.reduceMotion;
@@ -1862,10 +1942,65 @@ function bindEvents() {
   });
   els.sortSelect.addEventListener('change', (e) => {
     state.sort = e.target.value;
+    syncUrlFromState();
     renderExpos();
   });
 
+  els.shareFilterBtn?.addEventListener('click', async () => {
+    syncUrlFromState();
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      showToast('🔗 已複製目前篩選結果網址，可直接分享給朋友！');
+    } catch {
+      showToast('🔗 網址列已更新為目前篩選結果，可直接複製分享！');
+    }
+  });
+
   els.resetBtn.addEventListener('click', resetFilters);
+
+  // 語音搜尋
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  els.voiceSearchBtn?.addEventListener('click', () => {
+    if (!SpeechRec) {
+      return showToast('此瀏覽器尚未支援麥克風語音搜尋，建議使用 Chrome 或 Edge');
+    }
+    const rec = new SpeechRec();
+    rec.lang = 'zh-TW';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+
+    els.voiceSearchBtn.classList.add('is-listening');
+    showToast('🎙️ 請說出展覽關鍵字（例如：輔具、長照、台北）…');
+
+    rec.onresult = (event) => {
+      const transcript = event.results[0]?.[0]?.transcript?.trim() || '';
+      if (transcript) {
+        state.search = transcript.replace(/[。，！？]$/g, '');
+        els.searchInput.value = state.search;
+        syncKeywordCloudUi();
+        renderAll();
+        showToast(`🔎 已語音搜尋：「${state.search}」`);
+      }
+    };
+    rec.onerror = () => {
+      showToast('未能辨識語音或麥克風權限未開啟');
+    };
+    rec.onend = () => {
+      els.voiceSearchBtn.classList.remove('is-listening');
+    };
+    rec.start();
+  });
+
+  // 回到頂部按鈕
+  window.addEventListener('scroll', () => {
+    if (els.backToTopBtn) {
+      els.backToTopBtn.hidden = window.scrollY < 320;
+    }
+  }, { passive: true });
+
+  els.backToTopBtn?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: state.a11y.reduceMotion ? 'auto' : 'smooth' });
+  });
 
   els.viewGridBtn.addEventListener('click', () => {
     state.viewMode = 'grid';
@@ -1994,6 +2129,14 @@ function bindEvents() {
   });
 
   document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const tag = document.activeElement?.tagName;
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+        e.preventDefault();
+        els.searchInput.focus();
+        els.searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
     if (e.altKey && e.key.toLowerCase() === 'a') {
       e.preventDefault();
       toggleA11yPanel();
@@ -2079,6 +2222,7 @@ async function init() {
 
     els.lastUpdatedText.textContent = `最近自動同步：${formatDateTime(state.lastAutoUpdated)}`;
     populateYearOptions();
+    restoreStateFromUrl();
     updateStats();
     updateSpotlight();
     renderMapAndHotspots();
