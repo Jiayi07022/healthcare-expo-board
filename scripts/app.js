@@ -198,6 +198,13 @@ const els = {
   closeAutoModalBtn: document.getElementById('close-auto-modal-btn'),
   syncSummaryList: document.getElementById('sync-summary-list'),
   commitTimeline: document.getElementById('commit-timeline'),
+  introSplash: document.getElementById('intro-splash'),
+  introSkipBtn: document.getElementById('intro-skip-btn'),
+  hcBuddyWrap: document.getElementById('hc-buddy-wrap'),
+  hcBuddyBtn: document.getElementById('hc-buddy-btn'),
+  hcSpeech: document.getElementById('hc-speech'),
+  hcSpeechText: document.getElementById('hc-speech-text'),
+  hcHideBtn: document.getElementById('hc-hide-btn'),
   toast: document.getElementById('toast')
 };
 
@@ -876,7 +883,7 @@ function renderExpos() {
   }
 
   els.expoContainer.innerHTML = list
-    .map((expo) => {
+    .map((expo, idx) => {
       const scopeBadge =
         expo.scope === 'domestic'
           ? '<span class="scope-badge scope-domestic">🇹🇼 國內展覽</span>'
@@ -918,7 +925,7 @@ function renderExpos() {
       }
 
       return `
-        <article class="expo-card ${expo._status.key === 'ended' ? 'is-ended' : ''} ${isSaved ? 'is-saved' : ''}">
+        <article class="expo-card ${expo._status.key === 'ended' ? 'is-ended' : ''} ${isSaved ? 'is-saved' : ''}" style="animation-delay: ${Math.min(idx * 45, 360)}ms;">
           <div class="expo-card-top">
             <div class="badge-group">
               ${scopeBadge}
@@ -2005,10 +2012,82 @@ function bindEvents() {
   });
 }
 
+function dismissIntroSplash(immediate = false) {
+  if (!els.introSplash || els.introSplash.hidden) return;
+  if (immediate) {
+    els.introSplash.hidden = true;
+    return;
+  }
+  els.introSplash.classList.add('is-leaving');
+  setTimeout(() => {
+    if (els.introSplash) els.introSplash.hidden = true;
+  }, 460);
+}
+
+function setupIntroSplash() {
+  if (!els.introSplash) return;
+  const prefersReduced =
+    state.a11y.reduceMotion ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced) {
+    dismissIntroSplash(true);
+    return;
+  }
+  els.introSkipBtn?.addEventListener('click', () => dismissIntroSplash(false));
+  els.introSplash.addEventListener('click', (e) => {
+    if (e.target === els.introSplash) dismissIntroSplash(false);
+  });
+  setTimeout(() => dismissIntroSplash(false), 1250);
+}
+
+const HWANG_CHOON_LINES = [
+  '哼！今天有記得看最新的展覽公告嗎？🦊💛',
+  '有按時吃飯才准去逛輔具跟長照展喔！🍙✨',
+  '我右耳裡面藏著一顆小星星，你有發現嗎？⭐',
+  '別忘了把想去的展覽按「♡ 收藏」放進口袋清單！💖',
+  '我是黃春！點上面地圖還能直接看台灣跟全世界展覽喔 🗺️',
+  '如果展期撞到了，清單會幫你亮黃燈提醒喔！⚠️🐥'
+];
+
+let hcLineIndex = 0;
+
+function setupHwangChoonBuddy() {
+  if (!els.hcBuddyBtn || !els.hcBuddyWrap) return;
+
+  const sayNext = () => {
+    if (els.hcBuddyWrap.classList.contains('is-minimized')) {
+      els.hcBuddyWrap.classList.remove('is-minimized');
+      els.hcBuddyBtn.querySelector('.hc-name-tag').textContent = '黃春 Hwang Choon';
+    }
+    els.hcBuddyBtn.classList.remove('is-hopping');
+    void els.hcBuddyBtn.offsetWidth;
+    els.hcBuddyBtn.classList.add('is-hopping');
+
+    els.hcSpeechText.textContent = HWANG_CHOON_LINES[hcLineIndex % HWANG_CHOON_LINES.length];
+    hcLineIndex += 1;
+    els.hcSpeech.hidden = false;
+
+    clearTimeout(setupHwangChoonBuddy._timer);
+    setupHwangChoonBuddy._timer = setTimeout(() => {
+      if (els.hcSpeech) els.hcSpeech.hidden = true;
+    }, 4500);
+  };
+
+  els.hcBuddyBtn.addEventListener('click', sayNext);
+  els.hcHideBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    els.hcSpeech.hidden = true;
+    els.hcBuddyWrap.classList.add('is-minimized');
+    els.hcBuddyBtn.querySelector('.hc-name-tag').textContent = '🦊 叫出黃春';
+  });
+}
+
 async function init() {
   applyTheme(localStorage.getItem(STORAGE_THEME_KEY) || 'strawberry');
   applyMode(localStorage.getItem(STORAGE_MODE_KEY) || 'light');
   applyA11y();
+  setupIntroSplash();
+  setupHwangChoonBuddy();
   bindEvents();
   try {
     const [res, mapRes] = await Promise.all([
