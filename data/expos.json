@@ -1,5 +1,5 @@
 {
-  "lastAutoUpdated": "2026-12-25T05:20:50.987Z",
+  "lastAutoUpdated": "2026-12-26T05:17:04.586Z",
   "syncSummary": {
     "totalExpos": 20,
     "officialSitesChecked": 20,
@@ -28,7 +28,7 @@
       "summary": "亞太年度醫療科技旗艦展，聚焦 AI 臨床決策、智慧醫院全流程、在宅與遠距醫療解決方案及高齡健康照護科技。",
       "url": "https://expo.taiwan-healthcare.org/",
       "sourceType": "official-verified",
-      "lastCheckedAt": "2026-12-25T05:20:31.524Z",
+      "lastCheckedAt": "2026-12-26T05:16:46.260Z",
       "officialStatus": "http-403"
     },
     {
@@ -49,7 +49,7 @@
       "summary": "北美知名無障礙生活與輔具博覽會，展示電動輪椅、居家無障礙改裝設備、溝通輔具與照護資源。",
       "url": "https://www.abilities.com/losangeles/",
       "sourceType": "official-verified",
-      "lastCheckedAt": "2026-12-25T05:20:31.848Z",
+      "lastCheckedAt": "2026-12-26T05:16:46.734Z",
       "officialStatus": "reachable",
       "officialPageTitle": "Abilities Expo Los Angeles | The Event for People with Disabilities"
     },
@@ -71,7 +71,7 @@
       "summary": "中東及全球具指標性的醫療器材與數位健康盛會，匯聚跨國智慧醫療影像、遠距監測與雲端診療系統。",
       "url": "https://www.worldhealthexpo.com/",
       "sourceType": "official-verified",
-      "lastCheckedAt": "2026-12-25T05:20:32.157Z",
+      "lastCheckedAt": "2026-12-26T05:16:46.912Z",
       "officialStatus": "reachable",
       "officialPageTitle": "World Health Expo | The World's Premier Healthcare Events"
     },
@@ -93,7 +93,7 @@
       "summary": "全球歷史最悠久的輔助科技與數位無障礙展會，涵蓋視聽覺輔具、AI 無障礙介面與康復科技展示。",
       "url": "https://www.csun.edu/cod/conference/",
       "sourceType": "official-verified",
-      "lastCheckedAt": "2026-12-25T05:20:32.811Z",
+      "lastCheckedAt": "2026-12-26T05:16:47.417Z",
       "officialStatus": "reachable",
       "officialPageTitle": "Conference | CSU Northridge"
     },
@@ -115,7 +115,7 @@
       "summary": "台灣跨國智慧城市指標大展，設有智慧醫療與遠距照護專區，呈現智慧病房、AI 輔助診斷與雲端遠距會診平台。",
       "url": "https://smartcity.org.tw/",
       "sourceType": "official-verified",
-      "lastCheckedAt": "2026-12-25T05:20:34.467Z",
+      "lastCheckedAt": "2026-12-26T05:16:49.082Z",
       "officialStatus": "reachable",
       "officialPageTitle": "智慧城市與物聯網 Smart City & IoT"
     },
@@ -138,7 +138,7 @@
       "summary": "針對高齡社會打造的綜合照護展，包含介護系統、長照機構管理、居家遠距守護與預防失智科技。",
       "url": "https://www.care-show.com/",
       "sourceType": "official-verified",
-      "lastCheckedAt": "2026-12-25T05:20:35.810Z",
+      "lastCheckedAt": "2026-12-26T05:16:50.090Z",
       "officialStatus": "reachable",
       "officialPageTitle": "Care Show Japan | HOME"
     },
@@ -161,7 +161,7 @@
       "summary": "南台灣重點智慧科技展會，整合主權 AI 醫療應用、偏鄉遠距醫療網絡與智慧高齡長照場域展示。",
       "url": "https://smartcity.org.tw/",
       "sourceType": "official-verified",
-      "lastCheckedAt": "2026-12-25T05:20:36.243Z",
+      "lastCheckedAt": "2026-12-26T05:16:50.482Z",
       "officialStatus": "reachable",
       "officialPageTitle": "智慧城市與物聯網 Smart City & IoT"
     },
@@ -183,7 +183,7 @@
       "summary": "全球數位健康與醫療資訊系統最具代表性的年度大展，聚焦醫療互操作性、電子病歷、生成式 AI 與遠距診療生態。",
       "url": "https://www.himssconference.com/",
       "sourceType": "official-verified",
-      "lastCheckedAt": "2026-12-25T05:20:36.362Z",
+      "lastCheckedAt": "2026-12-26T05:16:50.850Z",
       "officialStatus": "reachable",
       "officialPageTitle": "HIMSS27 | HIMSS Global Health Conference & Exhibition"
     },
@@ -206,7 +206,7 @@
       "summary": "亞太超大型醫療器材產業展，設有康復及個人健康、智慧醫療、養老輔具與移動遠距醫療等多元展區。",
       "url": "https://www.cmef.com.cn/en",
       "sourceType": "official-verified",
-      "lastCheckedAt": "2026-12-25T05:20:38.506Z",
+      "lastCheckedAt": "2026-12-26T05:16:52.950Z",
       "officialStatus": "reachable",
       "officialPageTitle": "CMEF - China International Medical Equipment Fair"
     },
@@ -228,7 +228,7 @@
       "summary": "英國重要長照與居家護理展覽，聚焦數位照護紀錄、遠距健康監測設備與銀髮照護服務創新。",
       "url": "https://www.careshowlondon.co.uk/",
       "sourceType": "official-verified",
-      "lastCheckedAt": "2026-12-25T05:20:39.033Z",
+      "lastCheckedAt": "2026-12-26T05:16:53.644Z",
       "officialStatus": "reachable",
       "officialPageTitle": "Care Show London 2027 | Social care conference & exhibition"
     },
@@ -251,7 +251,7 @@
       "summary": "全台規模最大輔具與長照專門展，集結 AI 智慧輔具、行動移位設備、無障礙居家設計、長照租賃與智慧照護科技。",
       "url": "https://www.chanchao.com.tw/atlife/",
       "sourceType": "official-verified",
-      "lastCheckedAt": "2026-12-25T05:20:40.202Z",
+      "lastCheckedAt": "2026-12-26T05:16:54.717Z",
       "officialStatus": "reachable",
       "officialPageTitle": "ATLife 2027 臺灣輔具暨長期照護大展 - 官方網站"
     },
@@ -273,7 +273,7 @@
       "summary": "全球遠距醫療與虛擬照護領域核心展會，展示居家醫院（Hospital at Home）、遠距生理監測與數位診療設備。",
       "url": "https://www.ata-nexus.org/",
       "sourceType": "official-verified",
-      "lastCheckedAt": "2026-12-25T05:20:40.651Z",
+      "lastCheckedAt": "2026-12-26T05:16:55.341Z",
       "officialStatus": "reachable",
       "officialPageTitle": "NEXUS 2027 - JUNE 14-16, Orlando, FL"
     },
@@ -297,7 +297,7 @@
       "summary": "台灣國際級 B2B 醫療與健康照護專業展，完整涵蓋智慧醫療器材、遠距健康照護、高齡輔具及醫材供應鏈。",
       "url": "https://www.medicaltaiwan.com.tw/",
       "sourceType": "official-verified",
-      "lastCheckedAt": "2026-12-25T05:20:42.408Z",
+      "lastCheckedAt": "2026-12-26T05:16:56.840Z",
       "officialStatus": "reachable",
       "officialPageTitle": "台灣國際醫療暨健康照護展 MEDICAL TAIWAN-亞太指標性醫療展"
     },
@@ -318,7 +318,7 @@
       "summary": "亞洲生技與醫藥重磅展覽，涵蓋精準醫學、AI 藥物研發與臨床數位健康檢測技術。",
       "url": "https://www.bioasiataiwan.com/",
       "sourceType": "official-verified",
-      "lastCheckedAt": "2026-12-25T05:20:42.766Z",
+      "lastCheckedAt": "2026-12-26T05:16:57.226Z",
       "officialStatus": "reachable",
       "officialPageTitle": "BIO Asia–Taiwan"
     },
@@ -341,7 +341,7 @@
       "summary": "東南亞醫材與醫療設備旗艦展覽，重點展區包含醫療科技創新、復健輔具與遠距診斷設備。",
       "url": "https://www.medicalfair-thailand.com/",
       "sourceType": "official-verified",
-      "lastCheckedAt": "2026-12-25T05:20:43.950Z",
+      "lastCheckedAt": "2026-12-26T05:16:58.317Z",
       "officialStatus": "reachable",
       "officialPageTitle": "MEDICAL FAIR THAILAND 2027 – 12th International Exhibition on Hospital, Diagnostic, Pharmaceutical, Medical & Rehabilita"
     },
@@ -364,7 +364,7 @@
       "summary": "全球規模最大、最具權威的復健、預防醫學、長照護理與身心障礙輔具專業貿易展。",
       "url": "https://www.rehacare.com/",
       "sourceType": "official-verified",
-      "lastCheckedAt": "2026-12-25T05:20:44.684Z",
+      "lastCheckedAt": "2026-12-26T05:16:59.276Z",
       "officialStatus": "reachable",
       "officialPageTitle": "REHACARE Trade Fair for Rehabilitation, Prevention, Inclusion & Care"
     },
@@ -388,7 +388,7 @@
       "summary": "台灣高齡與長照產業跨域盛會，串聯長照產業展、照顧科技展、家居照顧與遠距在宅醫療服務。",
       "url": "https://caresexpo.com/",
       "sourceType": "official-verified",
-      "lastCheckedAt": "2026-12-25T05:20:46.068Z",
+      "lastCheckedAt": "2026-12-26T05:17:00.463Z",
       "officialStatus": "reachable",
       "officialPageTitle": "台北國際照顧博覽會"
     },
@@ -411,7 +411,7 @@
       "summary": "英國規模最大的社會照護與長照設施專業展覽，展示照護機構科技、防跌監測與居家輔助產品。",
       "url": "https://www.careshow.co.uk/",
       "sourceType": "official-verified",
-      "lastCheckedAt": "2026-12-25T05:20:46.706Z",
+      "lastCheckedAt": "2026-12-26T05:17:01.357Z",
       "officialStatus": "reachable",
       "officialPageTitle": "Care Show Birmingham 2027 | The UK's leading event in the social care calendar"
     },
@@ -433,7 +433,7 @@
       "summary": "亞洲歷史最悠久的介護福祉機器與輔具展，展示移位機器人、無障礙福祉車輛與銀髮生活輔具。",
       "url": "https://www.hcr.or.jp/",
       "sourceType": "official-verified",
-      "lastCheckedAt": "2026-12-25T05:20:48.486Z",
+      "lastCheckedAt": "2026-12-26T05:17:03.076Z",
       "officialStatus": "timeout-fallback"
     },
     {
@@ -455,33 +455,22 @@
       "summary": "全球最大醫療技術與醫療器材貿易展覽會，涵蓋智慧醫療 IT、穿戴式裝置、遠距醫療與復健設備。",
       "url": "https://www.medica-tradefair.com/",
       "sourceType": "official-verified",
-      "lastCheckedAt": "2026-12-25T05:20:48.605Z",
+      "lastCheckedAt": "2026-12-26T05:17:03.279Z",
       "officialStatus": "reachable",
       "officialPageTitle": "MEDICA | Trade Fair for Medical Technology & Healthcare - Düsseldorf / Germany"
     }
   ],
   "autoAnnouncements": [
     {
-      "id": "512dc9d2c28c8f8d",
+      "id": "8f6ed6073c387b57",
       "title": "ASUS Advances Physical and Agentic AI at Healthcare+ Expo Taiwan 2026 - ASUS Pressroom",
-      "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxORVhiUlhyRnljVE5JaTRicHhVX0JwdzFJV3E2NG1hTHRPSVVfNUlSYVBZazgwbm5WRnRSV1dpNV9OT3U0RFFJQUM5R2hwem1za3l5eVRpbUhEdjI0SEtSSmZDZTJQQ0lLaXFQczJ1Tm9VaWczb09CT3Z5WHpEX2hFQ3RiTkdZMmNIcVpEeGdWc3M?oc=5",
+      "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPaGh3S25PMHVndjhBd2FGYzB0WW4wQm9YaExkVVRXMHlVREtSSUZnSC1iN3ZDTDl2RExTN3M1bi1DWE5DNmJzODN1MExWSGRMSWpPT0JVeU9FYVdiVThyOXU0d1BPc2xQVi1HN3dLYVBnRXNIa0VaY0RDbkJDVkVsYldaOHctSXNHcnFUblZyd2tmZw?oc=5",
       "source": "ASUS Pressroom",
       "scope": "international",
       "categories": [
         "智慧醫療"
       ],
       "publishedAt": "2026-12-24T07:05:20.000Z"
-    },
-    {
-      "id": "bba906a26da1edac",
-      "title": "MOEA Partners with R&D Institutes at MEDICA to Showcase Taiwan's Smart Healthcare Supply Chain Capabilities. - 經濟部",
-      "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPNDBMSmwwaGJNY0E5UXVhSndMS3pLSm9CUlEyajdUY0UyNVBTS2dkWUJoVDZOaXpuLS1uRWpnYjhUMnRtbTBKS0V1aEVDVG1oWm1MYmFoZ0R6a3VCMTFDc1B2ekRXeTlxbkF1UkhRZ28xdE8wUnZJZlRubnZFYXlwYW10ZkxQdnFyMUFaWFdZdlJFeXhzQkpB?oc=5",
-      "source": "經濟部",
-      "scope": "international",
-      "categories": [
-        "智慧醫療"
-      ],
-      "publishedAt": "2026-12-16T05:23:15.000Z"
     },
     {
       "id": "60b54f782cb61404",
@@ -492,7 +481,7 @@
       "categories": [
         "長照"
       ],
-      "publishedAt": "2026-12-14T06:00:00.000Z"
+      "publishedAt": "2026-12-14T08:00:00.000Z"
     },
     {
       "id": "8aefbc9f9271c780",
@@ -584,15 +573,26 @@
     },
     {
       "id": "23e5bd78b6938c13",
-      "title": "家有長輩看過來！台東高齡照顧博覽會登場 智慧輔具、健康體驗一次看 - udn",
+      "title": "家有長輩看過來！台東高齡照顧博覽會登場 智慧輔具、健康體驗一次看 - UDN",
       "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9KRjNfRWxja3lSQUJoUng3UjFRek5KQzF1MnRIeEl6cFRPM3hKZ2EyaTk5V1lDaGQwLWtSZ2Z5VS1JRWtCNkQyUHRPaGYzVUU30gFWQVVfeXFMTmV6S3VJUnA5SUVId2NBd2h5dnpCQnY3cV80bHdsLVU4VGRnRFNPS1A2b0JTMDVoRkp2aTNKWFZzS2ZCZVpNTl9KaHY4UHUzeThfT3RTZUE?oc=5",
-      "source": "udn",
+      "source": "UDN",
       "scope": "domestic",
       "categories": [
         "輔具",
         "長照"
       ],
       "publishedAt": "2026-10-30T07:00:00.000Z"
+    },
+    {
+      "id": "e74d2a9beb12c5f2",
+      "title": "Taipei Brings Six Biomedical Innovations to MEDICA 2026 - healthcare-in-europe.com",
+      "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOa2wxd0ZjT1lHMmxuT3Ewc01vNndqTS1uSnp2Q1pyTWtXZUhoTXlMcjk1d3pXRmNLOXJISzJpM05LOXJUSjlQd2JDTm1Ha1lmcXFQTHdPYmRVcFJTbmdhamdhVUVhZE04WjF4R0FHeG9YalpDa3JLeGRGUExFdnh3SUVuQV9RVDhOWDlKVkJrN0daRnpTWHVzN3NaZmVSaElYaUZSakk1UVN5ajFUNjEyVmdVWFpTVUsyT2lYYjlSaEY?oc=5",
+      "source": "healthcare-in-europe.com",
+      "scope": "international",
+      "categories": [
+        "智慧醫療"
+      ],
+      "publishedAt": "2026-10-22T07:00:00.000Z"
     }
   ]
 }
